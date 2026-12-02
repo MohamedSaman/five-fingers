@@ -29,10 +29,10 @@
             margin-bottom: 15px;
         }
 
-        .revenue-icon { background: #198754; }
-        .expense-icon { background: #dc3545; }
-        .salary-icon { background: #ffc107; }
-        .profit-icon { background: #8eb922; }
+        .revenue-icon { background: var(--green); }
+        .expense-icon { background: var(--red); }
+        .salary-icon { background: var(--amber); }
+        .profit-icon { background: var(--gold); }
 
         .metric-content h6 {
             color: #6c757d;
@@ -216,23 +216,23 @@
         }
 
         .info-box {
-            background: white;
-            border-radius: 8px;
+            background: var(--panel);
+            border-radius: 12px;
             padding: 1rem 1.25rem;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
-            border-left: 4px solid #8eb922;
+            box-shadow: var(--shadow-sm);
+            border-left: 4px solid var(--gold);
         }
     </style>
     @endpush
 
     <!-- Header Section -->
-    <div class="container-fluid mb-5 pl-header">
+    <div class="container-fluid mb-4 pl-header">
         <div class="row align-items-center">
             <div class="col-md-8">
                 <h1>
-                    <i class="fas fa-chart-line me-3" style="color: #8eb922;"></i>Profit & Loss Statement
+                    <i class="fas fa-chart-line me-3" style="color: var(--gold);"></i>Profit & Loss Statement
                 </h1>
-                <p class="subtitle">📊 Financial overview and performance analysis</p>
+                <p class="subtitle">Financial overview and performance analysis</p>
             </div>
             <div class="col-md-4 text-end">
                 <button class="btn btn-success btn-lg shadow-lg" title="Export PDF">

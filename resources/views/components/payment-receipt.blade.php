@@ -101,7 +101,7 @@
         {{-- Header --}}
         <div class="header">
             <div class="company-info">
-                <h2> USN Auto Parts (Pvt) Ltd</h2>
+                <h2>Five Fingers Gem & Jewellery</h2>
             </div>
             <div class="receipt-title">PAYMENT RECEIPT</div>
         </div>

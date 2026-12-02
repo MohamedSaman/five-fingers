@@ -71,12 +71,9 @@
         .table th {
             border-top: none;
             font-weight: 600;
-            color: #ffffff;
-            background: #3B5B0C;
-            background: linear-gradient(0deg, rgba(59, 91, 12, 1) 0%, rgba(142, 185, 34, 1) 100%);
-            font-size: 0.85rem;
+            font-size: 0.78rem;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.08em;
         }
 
         .table td {
@@ -235,8 +232,8 @@
 
         /* History Table Styles */
         .history-table th {
-            background: linear-gradient(135deg, #3b5b0c 0%, #8eb922 100%);
-            color: white;
+            background: var(--panel-2);
+            color: var(--muted);
             font-weight: 600;
             border: none;
         }
@@ -378,7 +375,7 @@
 
         /* Stock Adjustment Modal Styles */
         #stockAdjustmentModal .modal-header {
-            background: linear-gradient(135deg, #3b5b0c 0%, #8eb922 100%) !important;
+            background: var(--panel-2) !important;
         }
 
         #stockAdjustmentModal .alert-info {
@@ -742,13 +739,13 @@
             aria-labelledby="viewProductModalLabel" aria-hidden="true" >
             <div class="modal-dialog modal-dialog-centered modal-xl">
                 <div class="modal-content border-0 shadow-lg">
-                    <div class="modal-header border-0 bg-gradient-primary text-white position-relative"
-                        style="background: linear-gradient(135deg, #3b5b0c 0%, #8eb922 100%); padding: 1.5rem;">
+                    <div class="modal-header position-relative"
+                        style="padding: 1.25rem 1.5rem;">
                         <h5 class="modal-title fw-bold d-flex align-items-center">
-                            <i class="bi bi-box-seam me-2 fs-4"></i>
+                            <i class="bi bi-box-seam me-2 fs-4" style="color: var(--gold);"></i>
                             <span>Product Details</span>
                         </h5>
-                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"
                             aria-label="Close"></button>
                     </div>
 
@@ -1753,13 +1750,12 @@
                 <div class="modal-content border-0 shadow-lg">
 
                     <!-- Header -->
-                    <div class="modal-header border-0 text-white"
-                        style="background: linear-gradient(135deg, #3b5b0c 0%, #8eb922 100%);">
+                    <div class="modal-header">
                         <h5 class="modal-title fw-bold">
-                            <i class="bi bi-clock-history me-2"></i>
+                            <i class="bi bi-clock-history me-2" style="color: var(--gold);"></i>
                             Product History - {{ $historyProductName ?? 'Loading...' }}
                         </h5>
-                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                     </div>
 
                     <!-- Body -->

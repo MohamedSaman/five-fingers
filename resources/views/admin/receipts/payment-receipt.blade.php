@@ -24,7 +24,7 @@
 </head>
 <body>
     <div class="header">
-        <div class="company-name">USN Auto Parts (Pvt) Ltd</div>
+        <div class="company-name">Five Fingers Gem & Jewellery</div>
         <div class="receipt-title">PAYMENT RECEIPT</div>
     </div>
 

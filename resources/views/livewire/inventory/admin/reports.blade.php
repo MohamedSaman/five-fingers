@@ -143,14 +143,14 @@
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
                         <h4 class="fw-bold mb-1">
-                            <i class="bi bi-file-earmark-bar-graph text-success me-2"></i>Reports Dashboard</h4>
+                            <i class="bi bi-file-earmark-bar-graph me-2" style="color: var(--gold);"></i>Reports Dashboard</h4>
                         <p class="text-muted mb-0">Generate and export various business reports</p>
                     </div>
                     <!-- Download Excel Button - Only show after report is generated -->
                     @if($selectedReport && count($currentReportData) > 0)
                     <div class="d-flex gap-2">
-                        <button wire:click="downloadReport" class="btn btn-success">
-                            <i class="bi bi-download"></i> Download Excel
+                        <button wire:click="downloadReport" class="btn btn-primary">
+                            <i class="bi bi-download me-1"></i> Download Excel
                         </button>
                     </div>
                     @endif
@@ -160,18 +160,17 @@
 
         <!-- Report Filters -->
         <div class="mb-4">
-            <div class="card shadow-sm border-0" style="border-radius: 12px; overflow: hidden;">
-                <div class="card-body p-4" style="background: #f8f9fa;">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
                     <div class="row g-4 align-items-end">
                         <div class="col-lg-8">
-                            <label class="form-label fw-bold text-primary mb-3 d-flex align-items-center">
-                                <i class="bi bi-check-circle-fill me-2" style="color: #0D47A1;"></i>
+                            <label class="form-label fw-bold mb-2 d-flex align-items-center">
+                                <i class="bi bi-sliders me-2" style="color: var(--gold);"></i>
                                 Choose Your Report
                             </label>
                             <select class="form-select form-select-lg shadow-sm" 
-                                    wire:model.live="selectedReport" 
-                                    style="border: 2px solid #e0e0e0; border-radius: 8px; padding: 12px 16px; font-weight: 500; transition: all 0.3s ease; height: auto;">
-                                <option value="" style="color: #6c757d;">
+                                    wire:model.live="selectedReport">
+                                <option value="">
                                     -- Select Report Type --
                                 </option>
                                 <option value="daily-sales">
@@ -194,14 +193,14 @@
                         </div>
                         @if($selectedReport)
                         <div class="col-lg-4">
-                            <div class="alert alert-info border-0 shadow-sm mb-0" style="border-radius: 8px; background: #e3f2fd; border-left: 4px solid #2196F3;">
+                            <div class="alert alert-info mb-0">
                                 <div class="d-flex gap-2">
-                                    <i class="bi bi-exclamation-circle-fill" style="color: #FFA500; font-size: 1.2rem; flex-shrink: 0;"></i>
+                                    <i class="bi bi-info-circle-fill" style="color: var(--gold); font-size: 1.1rem; flex-shrink: 0;"></i>
                                     <div>
-                                        <h6 class="alert-heading fw-bold mb-1" style="color: #1976D2; font-size: 0.95rem;">
+                                        <h6 class="alert-heading fw-bold mb-1" style="font-size: 0.9rem;">
                                             Quick Tip
                                         </h6>
-                                        <p class="mb-0 small" style="color: #555;">
+                                        <p class="mb-0 small text-muted">
                                             @if($selectedReport === 'daily-sales')
                                                 View detailed daily sales breakdown in a calendar format. Use the month and year selectors below to navigate through different historical periods efficiently.
                                             @elseif($selectedReport === 'monthly-sales')
@@ -226,38 +225,21 @@
             </div>
         </div>
 
-        <style>
-            .form-select:focus {
-                border-color: #667eea !important;
-                box-shadow: 0 0 0 0.25rem rgba(102, 126, 234, 0.25) !important;
-            }
-            
-            .form-select {
-                cursor: pointer;
-            }
-            
-            .form-select:hover {
-                border-color: #667eea !important;
-                transform: translateY(-2px);
-                box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2) !important;
-            }
-        </style>
-
         <!-- Report Content -->
         @if($selectedReport && (count($currentReportData) > 0 || $selectedReport === 'monthly-sales' || $selectedReport === 'daily-purchases'))
         <div>
             @if($selectedReport === 'daily-sales')
-                @include('livewire.admin.reports.daily-sales-report', ['data' => $currentReportData, 'dailySalesReportTotal' => $currentReportTotal])
+                @include('livewire.inventory.admin.reports.daily-sales-report', ['data' => $currentReportData, 'dailySalesReportTotal' => $currentReportTotal])
             @elseif($selectedReport === 'monthly-sales')
-                @include('livewire.admin.reports.monthly-sales-report', ['data' => $currentReportData, 'monthlySalesReportTotal' => $currentReportTotal])
+                @include('livewire.inventory.admin.reports.monthly-sales-report', ['data' => $currentReportData, 'monthlySalesReportTotal' => $currentReportTotal])
             @elseif($selectedReport === 'daily-purchases')
-                @include('livewire.admin.reports.daily-purchases', ['reportData' => $currentReportData, 'reportTotal' => $currentReportTotal, 'reportStartDate' => $reportStartDate, 'reportEndDate' => $reportEndDate])
+                @include('livewire.inventory.admin.reports.daily-purchases', ['reportData' => $currentReportData, 'reportTotal' => $currentReportTotal, 'reportStartDate' => $reportStartDate, 'reportEndDate' => $reportEndDate])
             @elseif($selectedReport === 'inventory-stock')
-                @include('livewire.admin.reports.inventory-stock', ['reportData' => $currentReportData, 'reportStats' => $reportStats ?? []])
+                @include('livewire.inventory.admin.reports.inventory-stock', ['reportData' => $currentReportData, 'reportStats' => $reportStats ?? []])
             @elseif($selectedReport === 'outstanding-accounts')
-                @include('livewire.admin.reports.outstanding-accounts', ['reportData' => $currentReportData])
+                @include('livewire.inventory.admin.reports.outstanding-accounts', ['reportData' => $currentReportData])
             @elseif($selectedReport === 'payments')
-                @include('livewire.admin.reports.payments-report', ['data' => $currentReportData])
+                @include('livewire.inventory.admin.reports.payments-report', ['data' => $currentReportData])
             @endif
         </div>
         @elseif($selectedReport)

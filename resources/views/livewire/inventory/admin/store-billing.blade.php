@@ -1,46 +1,46 @@
-<div class="container-fluid py-3" style="background-color:#f5fdf1ff;">
+<div class="container-fluid py-3">
     {{-- Opening Cash Modal --}}
     @if($showOpeningCashModal)
-    <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.8);"  data-bs-keyboard="false">
+    <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.75);" data-bs-keyboard="false">
         <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content rounded-0 border-0 shadow-lg">
-                <div class="modal-header text-white rounded-0" style="background: linear-gradient(135deg, #3b5b0c 0%, #8eb922 100%);">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="modal-header">
                     <h5 class="modal-title fw-bold">
-                        <i class="bi bi-cash-stack me-2"></i>Enter Opening Cash Amount
+                        <i class="bi bi-cash-stack me-2" style="color: var(--gold);"></i>Enter Opening Cash Amount
                     </h5>
                 </div>
 
                 <div class="modal-body p-4">
                     <div class="text-center mb-4">
-                        <i class="bi bi-calendar-check" style="font-size: 3rem; color: #8eb922;"></i>
-                        <h5 class="mt-3 mb-1 fw-bold" style="color: #3b5b0c;">Start New POS Session</h5>
+                        <i class="bi bi-calendar-check" style="font-size: 3rem; color: var(--gold);"></i>
+                        <h5 class="mt-3 mb-1 fw-bold">Start New POS Session</h5>
                         <p class="text-muted">{{ now()->format('l, F d, Y') }}</p>
                     </div>
 
-                    <div class="alert alert-info rounded-0 mb-4">
+                    <div class="alert alert-info mb-4">
                         <i class="bi bi-info-circle me-2"></i>
                         <small>Please enter the opening cash amount to start today's POS session.</small>
                     </div>
 
                     <div class="mb-3">
-                        <label for="openingCashAmount" class="form-label fw-semibold" style="color:#3b5b0c;">
+                        <label for="openingCashAmount" class="form-label fw-semibold">
                             Opening Cash Amount (Rs.) *
                         </label>
                         <input type="number"
-                            class="form-control form-control-lg rounded-0 text-center fw-bold"
+                            class="form-control form-control-lg text-center fw-bold"
                             id="openingCashAmount"
                             wire:model="openingCashAmount"
                             step="0.01"
                             min="0"
                             placeholder="0.00"
-                            style="font-size: 1.5rem; border: 2px solid #8eb922;"
+                            style="font-size: 1.5rem; border: 2px solid var(--gold);"
                             autofocus>
                         @error('openingCashAmount')
                         <div class="text-danger mt-1 small">{{ $message }}</div>
                         @enderror
                     </div>
 
-                    <div class="bg-light p-3 rounded-0 border">
+                    <div class="bg-light p-3 rounded border">
                         <small class="text-muted">
                             <i class="bi bi-lightbulb me-1"></i>
                             <strong>Note:</strong> This amount will be recorded as your starting cash for today's transactions.
@@ -48,10 +48,9 @@
                     </div>
                 </div>
 
-                <div class="modal-footer justify-content-center rounded-0 bg-light">
+                <div class="modal-footer justify-content-center bg-light">
                     <button type="button"
-                        class="btn btn-lg rounded-0 text-white px-5"
-                        style="background: linear-gradient(0deg, rgba(59, 91, 12, 1) 0%, rgba(142, 185, 34, 1) 100%); border-color:#3b5b0c;"
+                        class="btn btn-primary btn-lg px-5"
                         wire:click="submitOpeningCash">
                         <i class="bi bi-check-circle me-2"></i>Start POS Session
                     </button>
@@ -66,46 +65,42 @@
         <div class="d-flex justify-content-between align-items-center p-3 bg-white rounded shadow-sm border">
             <!-- Logo and Company Info -->
             <div class="d-flex align-items-center">
-                <div class="company-logo me-3">
-                    <i class="bi bi-shop fs-3 text-success"></i>
+                <div class="company-logo me-3" style="background: var(--gold-dim); color: var(--gold);">
+                    <i class="bi bi-gem fs-4"></i>
                 </div>
                 <div>
-                    <h4 class="mb-0 fw-bold" style="color:#3b5b0c;">USN AUTO PARTS</h4>
-                    <small class="text-muted">Point of Sale System</small>
+                    <h4 class="mb-0 fw-bold">Five Fingers Gem & Jewellery</h4>
+                    <small class="text-muted">Point of Sale Terminal</small>
                 </div>
             </div>
 
             <!-- POS Button -->
             <div class="d-flex align-items-center">
-                <div class="badge d-flex align-items-center px-3 py-2 rounded-2 shadow-sm"
-                    style="background: linear-gradient(0deg, rgba(59, 91, 12, 1) 0%, rgba(142, 185, 34, 1) 100%); color:white; border:1px solid #3b5b0c; cursor: pointer; transition: all 0.2s ease;"
-                    wire:click="viewCloseRegisterReport"
-                    role="button"
-                    onmouseover="this.style.background='linear-gradient(0deg, rgba(40, 70, 5, 1) 0%, rgba(120, 160, 25, 1) 100%)';"
-                    onmouseout="this.style.background='linear-gradient(0deg, rgba(59, 91, 12, 1) 0%, rgba(142, 185, 34, 1) 100%)';">
+                <button type="button" class="btn btn-primary d-flex align-items-center px-3 py-2 shadow-sm"
+                    wire:click="viewCloseRegisterReport">
                     <i class="bi bi-file-earmark-text me-2"></i>
                     <span class="fw-semibold">View Report</span>
-                </div>
+                </button>
             </div>
         </div>
     </div>
 
     <div class="row">
         {{-- Customer Information --}}
-        <div class="col-6 mb-4">
-            <div class="card border-2 shadow-sm">
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm h-100">
                 <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
-                    <h5 class="card-title mb-0 fw-bold" style="color:#3b5b0c;">
-                        <i class="bi bi-person me-2" style="color:#8eb922;"></i>Customer Information
+                    <h5 class="card-title mb-0 fw-bold">
+                        <i class="bi bi-person me-2" style="color: var(--gold);"></i>Customer Information
                     </h5>
-                    <button class="btn btn-sm rounded-1 text-white" style="background: linear-gradient(0deg, rgba(59, 91, 12, 1) 0%, rgba(142, 185, 34, 1) 100%); border-color: #3b5b0c;" wire:click="openCustomerModal">
+                    <button class="btn btn-primary btn-sm" wire:click="openCustomerModal">
                         <i class="bi bi-plus-circle me-1"></i> Add New Customer
                     </button>
                 </div>
                 <div class="card-body">
                     {{-- Customer Success Alert --}}
                     @if(session()->has('customer_success'))
-                    <div class="alert alert-success alert-dismissible fade show rounded-0 mb-3" role="alert">
+                    <div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
                         <i class="bi bi-check-circle-fill me-2"></i>
                         <strong>Success!</strong> {{ session('customer_success') }}
                         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
@@ -114,8 +109,8 @@
 
                     <div class="row g-3">
                         <div class="col-md-12">
-                            <label class="form-label fw-semibold" style="color:#3b5b0c;">Select Customer *</label>
-                            <select class="form-select rounded-0 border" wire:model.live="customerId">
+                            <label class="form-label fw-semibold">Select Customer *</label>
+                            <select class="form-select border" wire:model.live="customerId">
                                 @foreach($customers as $customer)
                                 <option value="{{ $customer->id }}" {{ $customer->name === 'Walking Customer' ? 'selected' : '' }}>
                                     {{ $customer->name }}
@@ -191,12 +186,12 @@
 
     {{-- Sale Items Table --}}
     <div class="col-md-12 mb-4">
-        <div class="card border-2 shadow-sm">
+        <div class="card shadow-sm">
             <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
-                <h5 class="card-title mb-0 fw-bold" style="color:#3b5b0c;">
-                    <i class="bi bi-cart me-2" style="color:#8eb922;"></i>Sale Items
+                <h5 class="card-title mb-0 fw-bold">
+                    <i class="bi bi-cart me-2" style="color: var(--gold);"></i>Sale Items
                 </h5>
-                <span class="badge rounded-1 text-white" style="background: linear-gradient(0deg, rgba(59, 91, 12, 1) 0%, rgba(142, 185, 34, 1) 100%);">{{ count($cart) }} items</span>
+                <span class="badge bg-primary">{{ count($cart) }} items</span>
             </div>
             <div class="card-body p-0">
                 @if(count($cart) > 0)
@@ -229,24 +224,24 @@
                                     </div>
                                 </td>
                                 <td class="fw-bold">
-                                    <input type="number" class="form-control-sm text-primary rounded-0" style="min-width:90px;"
+                                    <input type="number" class="form-control form-control-sm text-primary" style="min-width:90px;"
                                         wire:change="updatePrice({{ $index }}, $event.target.value)"
                                         value="{{ $item['price'] }}" min="0" step="0.01"
                                         placeholder="0.00">
                                 </td>
                                 <td>
                                     <div class="input-group input-group-sm">
-                                        <button class="btn btn-outline-secondary rounded-0" type="button"
+                                        <button class="btn btn-outline-secondary" type="button"
                                             wire:click="decrementQuantity({{ $index }})">-</button>
-                                        <input type="number" class="form-control text-center rounded-0"
+                                        <input type="number" class="form-control text-center"
                                             wire:change="updateQuantity({{ $index }}, $event.target.value)"
                                             value="{{ $item['quantity'] }}" min="1" max="{{ $item['stock'] }}">
-                                        <button class="btn btn-outline-secondary rounded-0" type="button"
+                                        <button class="btn btn-outline-secondary" type="button"
                                             wire:click="incrementQuantity({{ $index }})">+</button>
                                     </div>
                                 </td>
                                 <td>
-                                    <input type="number" class="form-control-sm text-danger rounded-0"
+                                    <input type="number" class="form-control form-control-sm text-danger"
                                         wire:change="updateDiscount({{ $index }}, $event.target.value)"
                                         value="{{ $item['discount'] }}" min="0" step="0.01"
                                         placeholder="0.00">
@@ -255,7 +250,7 @@
                                     Rs.{{ number_format($item['total'], 2) }}
                                 </td>
                                 <td class="text-center">
-                                    <button class="btn btn-sm btn-outline-danger rounded-0"
+                                    <button class="btn btn-sm btn-outline-danger"
                                         wire:click="removeFromCart({{ $index }})"
                                         title="Delete">
                                         <i class="bi bi-trash"></i>
@@ -285,19 +280,19 @@
                                 <td colspan="2">
                                     <div class="input-group input-group-sm">
                                         <input type="number"
-                                            class="form-control form-control-sm text-danger rounded-0"
+                                            class="form-control form-control-sm text-danger"
                                             wire:model.live="additionalDiscount"
                                             min="0"
                                             step="{{ $additionalDiscountType === 'percentage' ? '1' : '0.01' }}"
                                             @if($additionalDiscountType==='percentage' ) max="100" @endif
                                             placeholder="0{{ $additionalDiscountType === 'percentage' ? '' : '.00' }}">
 
-                                        <span class="input-group-text rounded-0">
+                                        <span class="input-group-text">
                                             {{ $additionalDiscountType === 'percentage' ? '%' : 'Rs.' }}
                                         </span>
 
                                         <button type="button"
-                                            class="btn btn-outline-secondary rounded-0"
+                                            class="btn btn-outline-secondary"
                                             wire:click="toggleDiscountType"
                                             title="Switch Discount Type">
                                             <i class="bi bi-arrow-repeat"></i>
@@ -320,7 +315,7 @@
                             {{-- Grand Total --}}
                             <tr>
                                 <td colspan="5" class="text-end fw-bold fs-5">Grand Total:</td>
-                                <td class="fw-bold fs-5" style="color:#8eb922;">Rs.{{ number_format($grandTotal, 2) }}</td>
+                                <td class="fw-bold fs-5 text-gold">Rs.{{ number_format($grandTotal, 2) }}</td>
                                 <td></td>
                             </tr>
                         </tfoot>
@@ -335,7 +330,7 @@
             </div>
             @if(count($cart) > 0)
             <div class="card-footer bg-white">
-                <button class="btn btn-danger rounded-0" wire:click="clearCart">
+                <button class="btn btn-danger" wire:click="clearCart">
                     <i class="bi bi-trash me-2"></i>Clear All Items
                 </button>
             </div>
@@ -346,17 +341,17 @@
     <div class="row">
         {{-- Payment Information Card --}}
         <div class="col-md-6 mb-4">
-            <div class="card h-100 border-2 shadow-sm">
+            <div class="card h-100 shadow-sm">
                 <div class="card-header bg-white py-3">
-                    <h5 class="card-title mb-0 fw-bold" style="color:#3b5b0c;">
-                        <i class="bi bi-credit-card me-2" style="color:#8eb922;"></i>Payment Information
+                    <h5 class="card-title mb-0 fw-bold">
+                        <i class="bi bi-credit-card me-2" style="color: var(--gold);"></i>Payment Information
                     </h5>
                 </div>
                 <div class="card-body">
                     <div class="row g-3">
                         <div class="col-md-12">
-                            <label class="form-label fw-semibold" style="color:#3b5b0c;">Payment Method *</label>
-                            <select class="form-select rounded-0 border" wire:model.live="paymentMethod">
+                            <label class="form-label fw-semibold">Payment Method *</label>
+                            <select class="form-select border" wire:model.live="paymentMethod">
                                 <option value="cash">Cash</option>
                                 <option value="cheque">Cheque</option>
                                 <option value="bank_transfer">Bank Transfer</option>
@@ -367,10 +362,10 @@
                         {{-- Cash Payment Fields --}}
                         @if($paymentMethod === 'cash')
                         <div class="col-md-12">
-                            <label class="form-label fw-semibold" style="color:#3b5b0c;">Cash Amount *</label>
+                            <label class="form-label fw-semibold">Cash Amount *</label>
                             <div class="input-group">
-                                <span class="input-group-text rounded-0">Rs.</span>
-                                <input type="number" class="form-control rounded-0"
+                                <span class="input-group-text">Rs.</span>
+                                <input type="number" class="form-control"
                                     wire:model.live="cashAmount"
                                     min="0"
                                     step="0.01"
@@ -387,40 +382,40 @@
                         <div class="col-md-12">
                             <div class="card bg-light border-0">
                                 <div class="card-header d-flex justify-content-between align-items-center bg-white py-2">
-                                    <h6 class="mb-0 fw-semibold" style="color:#3b5b0c;">Add Cheque Details</h6>
+                                    <h6 class="mb-0 fw-semibold">Add Cheque Details</h6>
                                 </div>
                                 <div class="card-body">
                                     <div class="row g-2">
                                         <div class="col-md-6">
-                                            <label class="form-label small fw-semibold" style="color:#3b5b0c;">Cheque Number *</label>
-                                            <input type="text" class="form-control form-control-sm rounded-0"
+                                            <label class="form-label small fw-semibold">Cheque Number *</label>
+                                            <input type="text" class="form-control form-control-sm"
                                                 wire:model="tempChequeNumber"
                                                 placeholder="Enter cheque number">
                                             @error('tempChequeNumber') <span class="text-danger small">{{ $message }}</span> @enderror
                                         </div>
                                         <div class="col-md-6">
-                                            <label class="form-label small fw-semibold" style="color:#3b5b0c;">Bank Name *</label>
-                                            <input type="text" class="form-control form-control-sm rounded-0"
+                                            <label class="form-label small fw-semibold">Bank Name *</label>
+                                            <input type="text" class="form-control form-control-sm"
                                                 wire:model="tempBankName"
                                                 placeholder="Enter bank name">
                                             @error('tempBankName') <span class="text-danger small">{{ $message }}</span> @enderror
                                         </div>
                                         <div class="col-md-6">
-                                            <label class="form-label small fw-semibold" style="color:#3b5b0c;">Cheque Date *</label>
-                                            <input type="date" class="form-control form-control-sm rounded-0"
+                                            <label class="form-label small fw-semibold">Cheque Date *</label>
+                                            <input type="date" class="form-control form-control-sm"
                                                 wire:model="tempChequeDate">
                                             @error('tempChequeDate') <span class="text-danger small">{{ $message }}</span> @enderror
                                         </div>
                                         <div class="col-md-6">
-                                            <label class="form-label small fw-semibold" style="color:#3b5b0c;">Cheque Amount *</label>
-                                            <input type="number" class="form-control form-control-sm rounded-0"
+                                            <label class="form-label small fw-semibold">Cheque Amount *</label>
+                                            <input type="number" class="form-control form-control-sm"
                                                 wire:model="tempChequeAmount"
                                                 min="0" step="0.01"
                                                 placeholder="0.00">
                                             @error('tempChequeAmount') <span class="text-danger small">{{ $message }}</span> @enderror
                                         </div>
                                         <div class="col-12">
-                                            <button type="button" class="btn btn-sm w-100 rounded-0 text-white" style="background: linear-gradient(0deg, rgba(59, 91, 12, 1) 0%, rgba(142, 185, 34, 1) 100%); border-color:#3b5b0c;"
+                                            <button type="button" class="btn btn-primary btn-sm w-100"
                                                 wire:click="addCheque">
                                                 <i class="bi bi-plus-circle me-1"></i> Add Cheque
                                             </button>
@@ -432,7 +427,7 @@
                             {{-- Cheques List --}}
                             @if(count($cheques) > 0)
                             <div class="mt-3">
-                                <h6 class="mb-2 fw-semibold" style="color:#3b5b0c;">Added Cheques ({{ count($cheques) }})</h6>
+                                <h6 class="mb-2 fw-semibold">Added Cheques ({{ count($cheques) }})</h6>
                                 <div class="table-responsive">
                                     <table class="table table-sm table-bordered">
                                         <thead class="table-light">
@@ -452,7 +447,7 @@
                                                 <td>{{ date('d/m/Y', strtotime($cheque['date'])) }}</td>
                                                 <td class="fw-bold">Rs.{{ number_format($cheque['amount'], 2) }}</td>
                                                 <td class="text-center">
-                                                    <button type="button" class="btn btn-sm btn-outline-danger rounded-0"
+                                                    <button type="button" class="btn btn-sm btn-outline-danger"
                                                         wire:click="removeCheque({{ $index }})">
                                                         <i class="bi bi-trash"></i>
                                                     </button>
@@ -478,10 +473,10 @@
                         {{-- Bank Transfer Fields --}}
                         @if($paymentMethod === 'bank_transfer')
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold" style="color:#3b5b0c;">Bank Transfer Amount *</label>
+                            <label class="form-label fw-semibold">Bank Transfer Amount *</label>
                             <div class="input-group">
-                                <span class="input-group-text rounded-0">Rs.</span>
-                                <input type="number" class="form-control rounded-0"
+                                <span class="input-group-text">Rs.</span>
+                                <input type="number" class="form-control"
                                     wire:model.live="bankTransferAmount"
                                     min="0"
                                     step="0.01"
@@ -489,15 +484,15 @@
                             </div>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold" style="color:#3b5b0c;">Bank Name *</label>
-                            <input type="text" class="form-control rounded-0"
+                            <label class="form-label fw-semibold">Bank Name *</label>
+                            <input type="text" class="form-control"
                                 wire:model="bankTransferBankName"
                                 placeholder="Enter bank name (e.g., BOC Bank)">
                             @error('bankTransferBankName') <span class="text-danger small">{{ $message }}</span> @enderror
                         </div>
                         <div class="col-md-12">
-                            <label class="form-label fw-semibold" style="color:#3b5b0c;">Reference Number (Optional)</label>
-                            <input type="text" class="form-control rounded-0"
+                            <label class="form-label fw-semibold">Reference Number (Optional)</label>
+                            <input type="text" class="form-control"
                                 wire:model="bankTransferReferenceNumber"
                                 placeholder="Enter transaction reference or receipt number">
                             <div class="form-text">
@@ -509,7 +504,7 @@
                         {{-- Credit Payment Info --}}
                         @if($paymentMethod === 'credit')
                         <div class="col-md-12">
-                            <div class="alert alert-warning mb-0 rounded-0">
+                            <div class="alert alert-warning mb-0">
                                 <i class="bi bi-exclamation-triangle me-2"></i>
                                 <strong>Credit Sale</strong>
                                 <p class="mb-0 mt-2">The full amount of Rs.{{ number_format($grandTotal, 2) }} will be marked as due. Customer can pay later.</p>
@@ -520,8 +515,8 @@
                         {{-- Payment Summary --}}
                         @if($paymentMethod !== 'credit')
                         <div class="col-md-12">
-                            <div class="border rounded-0 p-3 bg-light">
-                                <h6 class="mb-3 fw-semibold" style="color:#3b5b0c;">Payment Summary</h6>
+                            <div class="border rounded p-3 bg-light">
+                                <h6 class="mb-3 fw-semibold">Payment Summary</h6>
                                 <div class="d-flex justify-content-between mb-2">
                                     <span>Grand Total:</span>
                                     <span class="fw-bold">Rs.{{ number_format($grandTotal, 2) }}</span>
@@ -538,7 +533,7 @@
                                 </div>
                                 <div class="d-flex justify-content-between">
                                     <span>Status:</span>
-                                    <span class="badge bg-{{ $paymentStatus === 'paid' ? 'success' : ($paymentStatus === 'partial' ? 'warning' : 'danger') }} rounded-1">
+                                    <span class="badge bg-{{ $paymentStatus === 'paid' ? 'success' : ($paymentStatus === 'partial' ? 'warning' : 'danger') }}">
                                         {{ ucfirst($paymentStatus) }}
                                     </span>
                                 </div>
@@ -547,7 +542,7 @@
 
                         @if($totalPaidAmount < $grandTotal && $totalPaidAmount> 0)
                             <div class="col-md-12">
-                                <div class="alert alert-info small mb-0 rounded-0">
+                                <div class="alert alert-info small mb-0">
                                     <i class="bi bi-info-circle me-1"></i>
                                     Partial payment. Remaining Rs.{{ number_format($dueAmount, 2) }} will be marked as due.
                                 </div>
@@ -561,14 +556,14 @@
 
         {{-- Notes Card --}}
         <div class="col-md-6 mb-4">
-            <div class="card h-100 border-2 shadow-sm">
+            <div class="card h-100 shadow-sm">
                 <div class="card-header bg-white py-3">
-                    <h5 class="card-title mb-0 fw-bold" style="color:#3b5b0c;">
-                        <i class="bi bi-chat-text me-2" style="color:#8eb922;"></i>Notes
+                    <h5 class="card-title mb-0 fw-bold">
+                        <i class="bi bi-chat-text me-2" style="color: var(--gold);"></i>Notes
                     </h5>
                 </div>
                 <div class="card-body">
-                    <textarea class="form-control rounded-0" wire:model="notes" rows="8"
+                    <textarea class="form-control" wire:model="notes" rows="8"
                         placeholder="Add any notes for this sale..."></textarea>
                 </div>
             </div>
@@ -579,7 +574,7 @@
     <div class="col-12">
         <div class="card border-0 shadow-sm">
             <div class="card-body text-center bg-light py-4">
-                <button class="btn btn-lg px-5 rounded-0 fw-bold text-white" style="background: linear-gradient(0deg, rgba(59, 91, 12, 1) 0%, rgba(142, 185, 34, 1) 100%); border-color:#3b5b0c;" wire:click="validateAndCreateSale"
+                <button class="btn btn-primary btn-lg px-5 fw-bold" wire:click="validateAndCreateSale"
                     {{ count($cart) == 0 ? 'disabled' : '' }}>
                     <i class="bi bi-cart-check me-2"></i>Complete Sale
                 </button>
@@ -592,33 +587,33 @@
     @if($showCustomerModal)
     <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
         <div class="modal-dialog modal-lg">
-            <div class="modal-content rounded-0">
-                <div class="modal-header text-white rounded-0" style="background: linear-gradient(0deg, rgba(59, 91, 12, 1) 0%, rgba(142, 185, 34, 1) 100%);">
+            <div class="modal-content">
+                <div class="modal-header">
                     <h5 class="modal-title fw-bold">
-                        <i class="bi bi-person-plus me-2"></i>Add New Customer
+                        <i class="bi bi-person-plus me-2" style="color: var(--gold);"></i>Add New Customer
                     </h5>
-                    <button type="button" class="btn-close btn-close-white" wire:click="closeCustomerModal"></button>
+                    <button type="button" class="btn-close" wire:click="closeCustomerModal"></button>
                 </div>
                 <div class="modal-body">
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold" style="color:#3b5b0c;">Name *</label>
-                            <input type="text" class="form-control rounded-0" wire:model="customerName" placeholder="Enter customer name">
+                            <label class="form-label fw-semibold">Name *</label>
+                            <input type="text" class="form-control" wire:model="customerName" placeholder="Enter customer name">
                             @error('customerName') <span class="text-danger small">{{ $message }}</span> @enderror
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold" style="color:#3b5b0c;">Phone *</label>
-                            <input type="text" class="form-control rounded-0" wire:model="customerPhone" placeholder="Enter phone number">
+                            <label class="form-label fw-semibold">Phone *</label>
+                            <input type="text" class="form-control" wire:model="customerPhone" placeholder="Enter phone number">
                             @error('customerPhone') <span class="text-danger small">{{ $message }}</span> @enderror
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold" style="color:#3b5b0c;">Email</label>
-                            <input type="email" class="form-control rounded-0" wire:model="customerEmail" placeholder="Enter email address">
+                            <label class="form-label fw-semibold">Email</label>
+                            <input type="email" class="form-control" wire:model="customerEmail" placeholder="Enter email address">
                             @error('customerEmail') <span class="text-danger small">{{ $message }}</span> @enderror
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold" style="color:#3b5b0c;">Customer Type *</label>
-                            <select class="form-select rounded-0" wire:model="customerType">
+                            <label class="form-label fw-semibold">Customer Type *</label>
+                            <select class="form-select" wire:model="customerType">
                                 <option value="retail">Retail</option>
                                 <option value="wholesale">Wholesale</option>
 
@@ -626,21 +621,21 @@
                             @error('customerType') <span class="text-danger small">{{ $message }}</span> @enderror
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold" style="color:#3b5b0c;">Business Name</label>
-                            <input type="text" class="form-control rounded-0" wire:model="businessName" placeholder="Enter business name">
+                            <label class="form-label fw-semibold">Business Name</label>
+                            <input type="text" class="form-control" wire:model="businessName" placeholder="Enter business name">
                         </div>
                         <div class="col-12">
-                            <label class="form-label fw-semibold" style="color:#3b5b0c;">Address *</label>
-                            <textarea class="form-control rounded-0" wire:model="customerAddress" rows="3" placeholder="Enter address"></textarea>
+                            <label class="form-label fw-semibold">Address *</label>
+                            <textarea class="form-control" wire:model="customerAddress" rows="3" placeholder="Enter address"></textarea>
                             @error('customerAddress') <span class="text-danger small">{{ $message }}</span> @enderror
                         </div>
                     </div>
                 </div>
-                <div class="modal-footer rounded-0">
-                    <button type="button" class="btn btn-secondary rounded-0" style="background: linear-gradient(0deg, rgba(59, 91, 12, 1) 0%, rgba(142, 185, 34, 1) 100%);" wire:click="closeCustomerModal">
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" wire:click="closeCustomerModal">
                         <i class="bi bi-x-circle me-2"></i>Cancel
                     </button>
-                    <button type="button" class="btn rounded-0 text-white" style="background: linear-gradient(0deg, rgba(59, 91, 12, 1) 0%, rgba(142, 185, 34, 1) 100%); border-color:#3b5b0c;" wire:click="createCustomer">
+                    <button type="button" class="btn btn-primary" wire:click="createCustomer">
                         <i class="bi bi-check-circle me-2"></i>Create Customer
                     </button>
                 </div>
@@ -653,14 +648,14 @@
     @if($showPaymentConfirmModal)
     <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.7);">
         <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content rounded-0">
-                <div class="modal-header text-white rounded-0" style="background: linear-gradient(0deg, rgba(59, 91, 12, 1) 0%, rgba(142, 185, 34, 1) 100%);">
+            <div class="modal-content">
+                <div class="modal-header">
                     <h5 class="modal-title fw-bold">
-                        <i class="bi bi-exclamation-triangle me-2"></i>Partial Payment Confirmation
+                        <i class="bi bi-exclamation-triangle me-2" style="color: var(--gold);"></i>Partial Payment Confirmation
                     </h5>
                 </div>
                 <div class="modal-body">
-                    <div class="alert alert-warning mb-3 rounded-0">
+                    <div class="alert alert-warning mb-3">
                         <h6 class="alert-heading">Payment Amount Less Than Grand Total</h6>
                         <hr>
                         <div class="d-flex justify-content-between mb-2">
@@ -681,11 +676,11 @@
                         will be added to the customer's account. Do you want to proceed?
                     </p>
                 </div>
-                <div class="modal-footer rounded-0">
-                    <button type="button" class="btn btn-secondary rounded-0" style="background: linear-gradient(0deg, rgba(59, 91, 12, 1) 0%, rgba(142, 185, 34, 1) 100%);" wire:click="cancelSaleConfirmation">
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" wire:click="cancelSaleConfirmation">
                         <i class="bi bi-x-circle me-2"></i>Cancel
                     </button>
-                    <button type="button" class="btn rounded-0 text-white" style="background: linear-gradient(0deg, rgba(59, 91, 12, 1) 0%, rgba(142, 185, 34, 1) 100%); border-color:#3b5b0c;" wire:click="confirmSaleWithDue">
+                    <button type="button" class="btn btn-primary" wire:click="confirmSaleWithDue">
                         <i class="bi bi-check-circle me-2"></i>Yes, Proceed with Due
                     </button>
                 </div>
@@ -698,13 +693,13 @@
     @if($showSaleModal && $createdSale)
     <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
         <div class="modal-dialog modal-lg">
-            <div class="modal-content rounded-0">
-                <div class="modal-header text-white rounded-0" style="background: linear-gradient(0deg, rgba(59, 91, 12, 1) 0%, rgba(142, 185, 34, 1) 100%);">
+            <div class="modal-content">
+                <div class="modal-header">
                     <h5 class="modal-title fw-bold">
-                        <i class="bi bi-cart-check me-2"></i>
+                        <i class="bi bi-cart-check me-2" style="color: var(--gold);"></i>
                         Sale Completed Successfully! - {{ $createdSale->invoice_number }}
                     </h5>
-                    <button type="button" class="btn-close btn-close-white" wire:click="createNewSale"></button>
+                    <button type="button" class="btn-close" wire:click="createNewSale"></button>
                 </div>
 
                 <div class="modal-body p-0">
@@ -855,11 +850,11 @@
     <div class="modal fade show d-block" id="closeRegisterModal" tabindex="-1" style="background-color: rgba(0,0,0,0.5);" >
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
-                <div class="modal-header" style="background: linear-gradient(135deg, #3b5b0c 0%, #8eb922 100%); color: white;">
+                <div class="modal-header">
                     <h5 class="modal-title fw-bold" id="closeRegisterModalLabel">
-                        <i class="bi bi-x-circle me-2"></i>CLOSE REGISTER ({{ date('d/m/Y H:i') }})
+                        <i class="bi bi-x-circle me-2" style="color: var(--gold);"></i>CLOSE REGISTER ({{ date('d/m/Y H:i') }})
                     </h5>
-                    <button type="button" class="btn-close btn-close-white" wire:click="cancelCloseRegister" aria-label="Close"></button>
+                    <button type="button" class="btn-close" wire:click="cancelCloseRegister" aria-label="Close"></button>
                 </div>
 
                 <div class="modal-body" id="closeRegisterPrintContent">
@@ -1012,18 +1007,10 @@
 
 @push('styles')
 <style>
-    .container-fluid {
-        background-color: #f5fdf1ff !important;
-    }
-
-    .header-section {
-        border-bottom: 1px solid #e9ecef;
-    }
-
     .company-logo {
-        width: 50px;
-        height: 50px;
-        border-radius: 8px;
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -1037,38 +1024,15 @@
         display: none;
     }
 
-    .form-control,
-    .form-select,
-    .input-group-text,
-    .btn {
-        border-radius: 0 !important;
-    }
-
     .search-results {
         max-height: 400px;
         overflow-y: auto;
-        border: 2px solid #8eb922 !important;
-        border-radius: 0;
+        border: 1px solid var(--border-gold) !important;
+        border-radius: 12px;
         position: relative;
         z-index: 10;
-        background-color: white;
-    }
-
-    .search-results::-webkit-scrollbar {
-        width: 8px;
-    }
-
-    .search-results::-webkit-scrollbar-track {
-        background: #f1f1f1;
-    }
-
-    .search-results::-webkit-scrollbar-thumb {
-        background: #8eb922;
-        border-radius: 4px;
-    }
-
-    .search-results::-webkit-scrollbar-thumb:hover {
-        background: #3b5b0c;
+        background-color: var(--panel);
+        box-shadow: var(--shadow-lg);
     }
 
     .search-item:last-child {

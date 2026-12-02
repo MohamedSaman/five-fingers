@@ -4,1192 +4,413 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="color-scheme" content="light dark">
+    <script>
+        (function() {
+            try {
+                var stored = localStorage.getItem('color-scheme') || localStorage.getItem('production-theme');
+                if (stored === 'dark' || stored === 'light') {
+                    document.querySelector('meta[name="color-scheme"]').content = stored;
+                    document.documentElement.setAttribute('data-theme', stored);
+                } else {
+                    document.querySelector('meta[name="color-scheme"]').content = 'light dark';
+                    var sysDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                    document.documentElement.setAttribute('data-theme', sysDark ? 'dark' : 'light');
+                }
+            } catch (e) {}
+        })();
+    </script>
 
-    <title>{{ $title ?? 'Page Title' }}</title>
+    <title>{{ $title ?? 'Five Fingers — Inventory & POS' }}</title>
     <link rel="icon" type="image/png" href="{{ asset('images/five-fingers-logo.png') }}">
+
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Bootstrap Icons -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <!-- Barcode scanner library -->
     <script src="https://cdn.jsdelivr.net/npm/quagga@0.12.1/dist/quagga.min.js"></script>
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <!-- Inter font from Google Fonts -->
+
+    <!-- Atelier Typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=JetBrains+Mono:wght@500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <style>
-        /* Theme tokens: change colors here to affect entire layout */
-        :root {
-            /* Backgrounds */
-            --page-bg: #f5f7fa;
-            /* body background */
-            --surface: #ffffff;
-            /* cards, sidebar surface */
-
-
-            /* Primary / Brand */
-            --primary: #fff;
-            /* main blue (links, active) */
-            --primary-600: #0b5ed7;
-            /* hover background for links */
-            --primary-100: #8eb922;
-            /* main blue (links, active) */
-
-
-
-
-
-            /* Accent */
-            --accent: #198754;
-            /* green (amounts, success) */
-
-
-            /* Muted / borders / text */
-            --muted: #6c757d;
-            /* secondary text */
-            --muted-2: #495057;
-            /* nav link text */
-            --border: #e0e0e0;
-            /* general border color */
-            --muted-3: #dee2e6;
-            /* scrollbar / thumb */
-
-
-
-            /* Status colors */
-            --success-bg: #d1e7dd;
-            --success-text: #0f5132;
-            --warning-bg: #fff3cd;
-            --warning-text: #664d03;
-            --danger-bg: #f8d7da;
-            --danger-text: #842029;
-
-
-            /* Topbar / sidebar specifics */
-            --sidebar-bg: #000000;
-            --topbar-bg: #000000;
-
-
-            /* Text */
-            --text: #212529;
-
-
-            /* Avatars */
-            --avatar-bg: var(--primary);
-            --avatar-text: #ffffff;
-        }
-
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background-color: var(--page-bg);
-            letter-spacing: -0.01em;
-        }
-
-        /* Ensure dropdowns in table are not clipped */
-        .table-responsive {
-            overflow: visible !important;
-        }
-
-        .dropdown-menu {
-            position: absolute !important;
-
-            left: auto !important;
-            right: 0 !important;
-            top: 30% !important;
-            margin-top: 0.2rem;
-            min-width: 160px;
-            z-index: 9999 !important;
-            background: #fff !important;
-            box-shadow: 0 12px 32px 0 rgba(0, 0, 0, 0.22), 0 2px 8px 0 rgba(0, 0, 0, 0.10);
-            border-radius: 8px !important;
-            border: 1px solid #e2e8f0 !important;
-            overflow: visible !important;
-            filter: none !important;
-        }
-
-        .dropdown-menu>li>.dropdown-item {
-            background: #fff !important;
-            z-index: 9999 !important;
-        }
-
-        .dropdown-menu>li>.dropdown-item:active,
-        .dropdown-menu>li>.dropdown-item:focus {
-            background: #f0f7ff !important;
-            color: #222 !important;
-        }
-
-        .dropdown {
-            position: relative !important;
-        }
-
-        .container-fluid,
-        .card,
-        .modal-content {
-            font-size: 13px !important;
-        }
-
-        .table th,
-        .table td {
-            font-size: 12px !important;
-            padding: 0.35rem 0.5rem !important;
-        }
-
-        .modal-header {
-            padding-top: 0.5rem !important;
-            padding-bottom: 0.5rem !important;
-            margin-bottom: 0.25rem !important;
-        }
-
-        .modal-footer,
-        .card-header,
-        .card-body,
-        .row,
-        .col-md-6,
-        .col-md-4,
-        .col-md-2,
-        .col-md-12 {
-            padding-top: 0.5rem !important;
-            padding-bottom: 0.5rem !important;
-            margin-top: 0.25rem !important;
-            margin-bottom: 0.25rem !important;
-        }
-
-        .form-control,
-        .form-select {
-            font-size: 12px !important;
-            padding: 0.35rem 0.5rem !important;
-        }
-
-        .btn,
-        .btn-sm,
-        .btn-primary,
-        .btn-secondary,
-        .btn-outline-danger,
-        .btn-outline-secondary {
-            font-size: 12px !important;
-            padding: 0.25rem 0.5rem !important;
-        }
-
-        .badge {
-            font-size: 11px !important;
-            padding: 0.25em 0.5em !important;
-        }
-
-        .list-group-item,
-        .dropdown-item {
-            font-size: 12px !important;
-            padding: 0.35rem 0.5rem !important;
-        }
-
-        .summary-card,
-        .card {
-            border-radius: 8px !important;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06) !important;
-        }
-
-        .icon-container {
-            width: 36px !important;
-            height: 36px !important;
-            font-size: 1.1rem !important;
-        }
-
-        /* Sidebar styles */
-        .sidebar {
-            width: 265px;
-            height: 100vh;
-            background-color: #000000;
-            color: #ffffff;
-
-            padding: 20px 0;
-            position: fixed;
-            transition: all 0.3s ease;
-            z-index: 1040;
-            overflow-y: auto;
-            /* Enable vertical scrolling */
-            overflow-x: hidden;
-            /* Hide horizontal overflow */
-        }
-
-        /* Add custom scrollbar styling for sidebar */
-        .sidebar::-webkit-scrollbar {
-            width: 6px;
-        }
-
-        .sidebar::-webkit-scrollbar-track {
-            background: #000000;
-        }
-
-        .sidebar::-webkit-scrollbar-thumb {
-            background-color: #000000;
-
-        }
-
-        /* Add padding to the bottom of sidebar to ensure last items are visible */
-        .sidebar .nav {
-            padding-bottom: 50px;
-        }
-
-        .sidebar.collapsed {
-            width: 70px;
-        }
-
-        .sidebar.collapsed .sidebar-title,
-        .sidebar.collapsed .nav-link span {
-            display: none;
-        }
-
-        .sidebar.collapsed .nav-link i {
-            margin-right: 0;
-            font-size: 1.25rem;
-        }
-
-        .sidebar.collapsed .nav-link {
-            text-align: center;
-            padding: 10px;
-        }
-
-        .sidebar.collapsed .nav-link.dropdown-toggle::after {
-            display: none;
-        }
-
-        .sidebar-header {
-            padding: 0 15px 10px;
-            margin-bottom: 5px;
-        }
-
-        .sidebar-title {
-            font-weight: 600;
-            font-size: 1.2rem;
-            color: #ffffff;
-            letter-spacing: -0.02em;
-        }
-
-        /* Navigation styles */
-        .nav-item {
-            margin: 2px 0;
-            /* Reduced from 5px to 2px */
-        }
-
-        .nav-link {
-            color: #fff;
-            padding: 8px 20px;
-            transition: all 0.2s;
-        }
-
-
-        .nav-link.active {
-            background: #3B5B0C;
-            background: linear-gradient(0deg, rgba(59, 91, 12, 1) 0%, rgba(142, 185, 34, 1) 100%);
-            color: var(--primary);
-            font-weight: 500;
-        }
-
-        .nav-link:focus,
-        .nav-link:hover,
-        .nav-link:focus-visible {
-            color: #fff;
-
-            outline: none;
-        }
-
-        .nav-link i {
-            margin-right: 10px;
-            width: 20px;
-            text-align: center;
-            font-size: 1.1rem;
-        }
-
-        .nav-link.dropdown-toggle::after {
-            display: inline-block;
-            margin-left: 0.255em;
-            content: "";
-            border-top: 0.3em solid;
-            border-right: 0.3em solid transparent;
-            border-bottom: 0;
-            border-left: 0.3em solid transparent;
-            float: right;
-            margin-top: 8px;
-        }
-
-        #inventorySubmenu .nav-link,
-        #hrSubmenu .nav-link,
-        #salesSubmenu .nav-link,
-        #stockSubmenu .nav-link,
-        #purchaseSubmenu .nav-link {
-            padding: 5px 15px;
-            /* Reduced padding for all submenu links */
-            font-size: 0.9rem;
-        }
-
-        /* Add these styles to further improve submenu spacing */
-        .collapse .nav-item {
-            margin: 1px 0;
-            /* Even more compact spacing for submenu items */
-        }
-
-        .collapse .nav.flex-column {
-            padding-bottom: 0;
-            /* Remove extra bottom padding from nested menus */
-            padding-top: 2px;
-            /* Add small top padding to separate from parent */
-        }
-
-        .collapse .nav-item:last-child {
-            margin-bottom: 3px;
-            /* Add small space after last submenu item */
-        }
-
-        /* Disabled menu item styles */
-        .nav-link.disabled {
-            color: #adb5bd !important;
-            cursor: not-allowed !important;
-            opacity: 0.6;
-            pointer-events: none;
-        }
-
-        .nav-link.disabled i {
-            color: #adb5bd !important;
-        }
-
-        .nav-link.disabled:hover {
-            background-color: transparent !important;
-            color: #adb5bd !important;
-        }
-
-        /* Top bar styles */
-        .top-bar {
-            height: 60px;
-            background-color: var(--topbar-bg);
-            border-bottom: 1px solid var(--border);
-            padding: 0 20px;
-            position: fixed;
-            top: 0;
-            right: 0;
-            left: 250px;
-            z-index: 1000;
-            display: flex;
-            align-items: center;
-            transition: left 0.3s ease;
-        }
-
-        .top-bar.collapsed {
-            left: 70px;
-        }
-
-        .top-bar .title {
-            color: #8eb922;
-        }
-
-        /* User info styles */
-        .admin-info {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 5px;
-            border-radius: 5px;
-            transition: background-color 0.2s;
-            color: #ffffff;
-        }
-
-        .admin-info:hover {
-            background-color: #8eb922;
-        }
-
-        .admin-avatar,
-        .staff-avatar,
-        .avatar {
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            background-color: #000000;
-            color: #ffffff;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 600;
-            letter-spacing: -0.03em;
-            border: 1px solid #ffffff;
-        }
-
-        .admin-name {
-            font-weight: 500;
-        }
-
-        /* Dropdown menu styles */
-        .dropdown-toggle {
-            cursor: pointer;
-        }
-
-        .dropdown-toggle::after {
-            display: none;
-        }
-
-        .dropdown-menu {
-            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 8px 0;
-            margin-top: 10px;
-            min-width: 200px;
-        }
-
-        .dropdown-item {
-            padding: 8px 16px;
-            display: flex;
-            align-items: center;
-        }
-
-        .dropdown-item:hover {
-            background-color: var(--primary-100);
-        }
-
-        .dropdown-item i {
-            font-size: 1rem;
-        }
-
-        /* Main content styles */
-        .main-content {
-            margin-left: 260px;
-            margin-top: 60px;
-            padding: 20px;
-            background-color: #f5fdf1ff;
-            min-height: calc(100vh - 60px);
-            width: calc(100% - 250px);
-            transition: all 0.3s ease;
-        }
-
-
-
-        .main-content.collapsed {
-            margin-left: 70px;
-            width: calc(100% - 70px);
-        }
-
-        /* Card styles */
-        .stat-card,
-        .widget-container {
-            background: var(--surface);
-            border-radius: 10px;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
-            border: none;
-            padding: 1.25rem;
-            height: 100%;
-        }
-
-        .stat-value {
-            font-size: 1.75rem;
-            font-weight: 700;
-            letter-spacing: -0.02em;
-            margin-bottom: 5px;
-        }
-
-        .stat-label {
-            color: var(--muted);
-            font-size: 0.875rem;
-            font-weight: 500;
-            margin-bottom: 5px;
-        }
-
-        .stat-change {
-            color: var(--accent);
-            font-size: 13px;
-        }
-
-        .stat-change-alert {
-            color: var(--danger-text);
-            font-size: 13px;
-        }
-
-        /* Tab navigation */
-        .content-tabs {
-            display: flex;
-            border-bottom: 1px solid var(--border);
-            margin-bottom: 20px;
-        }
-
-        .content-tab {
-            padding: 10px 20px;
-            cursor: pointer;
-            font-weight: 500;
-            color: var(--muted-2);
-            border-bottom: 3px solid transparent;
-            transition: all 0.2s;
-        }
-
-        .content-tab.active {
-            color: var(--primary);
-            border-bottom-color: var(--primary);
-            font-weight: 600;
-        }
-
-        .content-tab:hover:not(.active) {
-            color: var(--primary);
-            border-bottom-color: var(--border);
-        }
-
-        .tab-content {
-            display: none;
-        }
-
-        .tab-content.active {
-            display: block;
-        }
-
-        /* Chart cards */
-        .chart-card {
-            border-radius: 10px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-            margin-bottom: 20px;
-        }
-
-        .chart-header {
-            background-color: var(--surface);
-            padding: 1.25rem;
-            border-bottom: 1px solid var(--border);
-            border-top-left-radius: 10px;
-            border-top-right-radius: 10px;
-        }
-
-        .chart-container {
-            position: relative;
-            height: 300px;
-            padding: 1.5rem;
-        }
-
-        /* Recent sales */
-        .recent-sales-card {
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-            border-radius: 10px;
-            height: 380px;
-            width: 100%;
-        }
-
-        .avatar {
-            width: 40px;
-            height: 40px;
-            margin-right: 15px;
-        }
-
-        .amount {
-            font-weight: bold;
-            color: var(--accent);
-        }
-
-        /* Widget components */
-        .widget-header h6 {
-            font-size: 1.25rem;
-            margin-bottom: 5px;
-            font-weight: 600;
-            color: var(--text);
-            letter-spacing: -0.02em;
-        }
-
-        .widget-header p {
-            font-size: 0.875rem;
-            color: var(--muted-2);
-            margin-bottom: 0;
-        }
-
-        /* Item rows in widgets */
-        .item-row {
-            display: flex;
-            align-items: center;
-            margin-bottom: 10px;
-        }
-
-        .item-details {
-            flex-grow: 1;
-            margin-right: 10px;
-        }
-
-        .item-details h6 {
-            font-size: 1rem;
-            margin-bottom: 3px;
-            color: var(--text);
-        }
-
-        .item-details p {
-            font-size: 0.875rem;
-            color: var(--muted);
-            margin-bottom: 0;
-        }
-
-        /* Status badges */
-        .status-badge {
-            padding: 0.35rem 0.65rem;
-            border-radius: 6px;
-            font-size: 0.8rem;
-            font-weight: 500;
-            white-space: nowrap;
-        }
-
-        .in-stock {
-            background-color: #d1e7dd;
-            color: var(--success-text);
-        }
-
-        .low-stock {
-            background-color: var(--warning-bg);
-            color: var(--warning-text);
-        }
-
-        .out-of-stock {
-            background-color: var(--danger-bg);
-            color: var(--danger-text);
-        }
-
-        /* Progress bars */
-        .progress {
-            height: 0.5rem;
-            margin-top: 5px;
-            background-color: var(--muted-3);
-            border-radius: 0.25rem;
-            overflow: hidden;
-        }
-
-        .progress-bar {
-            height: 0.5rem;
-        }
-
-        /* Scrollable containers */
-        .inventory-container,
-        .staff-sales-container,
-        .chart-scroll-container {
-            scrollbar-width: thin;
-            scrollbar-color: #dee2e6 #f8f9fa;
-            max-height: 400px;
-            overflow-y: auto;
-        }
-
-        .chart-scroll-container {
-            width: 100%;
-            overflow-x: auto;
-        }
-
-        .inventory-container::-webkit-scrollbar,
-        .staff-sales-container::-webkit-scrollbar,
-        .chart-scroll-container::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-
-        .inventory-container::-webkit-scrollbar-track,
-        .staff-sales-container::-webkit-scrollbar-track,
-        .chart-scroll-container::-webkit-scrollbar-track {
-            background: #f8f9fa;
-            border-radius: 10px;
-        }
-
-        .inventory-container::-webkit-scrollbar-thumb,
-        .staff-sales-container::-webkit-scrollbar-thumb,
-        .chart-scroll-container::-webkit-scrollbar-thumb {
-            background-color: var(--muted-3);
-            border-radius: 10px;
-        }
-
-        .modal-backdrop.show {
-            z-index: 1040 !important;
-        }
-
-        .modal.show {
-            z-index: 1050 !important;
-        }
-        .table-responsive {
-            min-height: 50vh;
-            overflow-y: auto;
-        }
-
-        .table th {
-            border-top: none;
-            font-weight: 600;
-            color: #ffffff;
-            background: #3B5B0C;
-            background: linear-gradient(0deg, rgba(59, 91, 12, 1) 0%, rgba(142, 185, 34, 1) 100%);
-            font-size: 0.85rem;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .btn {
-            background: #8eb922;
-            background: linear-gradient(0deg, rgba(142, 185, 34, 1) 0%, rgba(59, 91, 12, 1) 100%);
-            color: #ffffff;
-        }
-
-        .modal-header {
-            background: #3B5B0C;
-            background: linear-gradient(0deg, rgba(59, 91, 12, 1) 0%, rgba(142, 185, 34, 1) 100%);
-            color: #ffffff;
-        }
-
-
-
-
-        /* Responsive styles */
-        @media (max-width: 767.98px) {
-            .sidebar {
-                transform: translateX(-100%);
-                width: 250px;
-                /* Ensure sidebar takes full height but allows scrolling on mobile */
-                height: 100%;
-                bottom: 0;
-                top: 0;
-                overflow-y: auto;
-            }
-
-            .sidebar.show {
-                transform: translateX(0);
-                box-shadow: 2px 0 10px rgba(0, 0, 0, 0.2);
-            }
-
-            .sidebar.collapsed.show {
-                width: 250px;
-            }
-
-            .top-bar {
-                left: 0;
-            }
-
-            .main-content {
-                margin-left: 0;
-                width: 100%;
-            }
-        }
-    </style>
-    @stack('styles')
     @livewireStyles
+    @stack('styles')
+
+    <!-- Five Fingers Atelier Unified Design System -->
+    <link rel="stylesheet" href="{{ asset('css/inventory-atelier.css') }}?v={{ filemtime(public_path('css/inventory-atelier.css')) }}">
 </head>
 
 <body>
-
     <div class="d-flex">
-        <!-- Sidebar -->
-        <div class="sidebar">
-            <div class="sidebar-header d-flex justify-content-center">
-                <div class="sidebar-title text-center">
-                    <img src="{{ asset('images/five-fingers-logo.png') }}" alt="Five Fingers Logo" style="max-height: 70px; max-width: 100px; width: auto; object-fit: contain;" class="img-fluid rounded">
-                </div>
+        <!-- ============ SIDEBAR ============ -->
+        <aside class="sidebar" aria-label="Primary Navigation">
+            <div class="sidebar-header">
+                <a href="{{ route('admin.dashboard') }}" class="sidebar-brand-wrap">
+                    <img src="{{ asset('images/five-fingers-logo.png') }}" alt="Five Fingers Logo" class="sidebar-brand-logo">
+                    <div class="sidebar-brand-text">
+                        <span class="sidebar-brand-name">FIVE FINGERS</span>
+                        <span class="sidebar-brand-sub">Inventory · POS</span>
+                    </div>
+                </a>
             </div>
-            <ul class="nav flex-column">
 
-                <li>
+            <ul class="nav flex-column">
+                <li class="sidebar-section-label">Core</li>
+                <li class="nav-item">
                     <a class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}">
-                        <i class="bi bi-speedometer2"></i> <span>Overview</span>
+                        <i class="bi bi-grid-1x2"></i> <span>Overview Dashboard</span>
                     </a>
                 </li>
-
-                {{-- Live Website Store Link --}}
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ route('production.products') }}">
+                        <i class="bi bi-gem" style="color:#d9b45a"></i> <span>Atelier Production</span>
+                    </a>
+                </li>
                 <li class="nav-item">
                     <a class="nav-link" href="{{ route('website.home') }}" target="_blank">
-                        <i class="bi bi-shop-window text-warning"></i> <span class="text-warning">Online Store <i class="bi bi-box-arrow-up-right small"></i></span>
+                        <i class="bi bi-shop-window"></i> <span>Online Storefront <i class="bi bi-box-arrow-up-right ms-1" style="font-size:10px;opacity:0.7"></i></span>
                     </a>
                 </li>
-                {{--
-                <li class="nav-item">
-                    <a class="nav-link dropdown-toggle" href="#hrSubmenu" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="hrSubmenu">
-                        <i class="bi bi-people"></i> <span>HR Management</span>
-                    </a>
-                    <div class="collapse" id="hrSubmenu">
-                        <ul class="nav flex-column ms-3">
-                            <li class="nav-item">
-                                <a class="nav-link py-2" href="{{ route('admin.manage-admin') }}">
-                                    <i class="bi bi-shield-lock"></i> <span>Manage Admin</span>
-                                </a>
-                            </li>
-                            <!-- Disabled: Manage Staff -->
-                            <!-- Disabled: Staff Attendance -->
-                            <li class="nav-item">
-                                <a class="nav-link py-2 disabled" href="#">
-                                    <i class="bi bi-calendar-check"></i> <span>Staff Attendance</span>
-                                </a>
-                            </li>
-                            <!-- Disabled: Staff Salary -->
-                            <li class="nav-item">
-                                <a class="nav-link py-2 disabled" href="#">
-                                    <i class="bi bi-currency-dollar"></i> <span>Staff Salary</span>
-                                </a>
-                            </li>
-                            <!-- Disabled: Loan Management -->
-                            <li class="nav-item">
-                                <a class="nav-link py-2 disabled" href="#">
-                                    <i class="bi bi-credit-card"></i> <span>Loan Management</span>
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link py-2" href="{{ route('admin.manage-customer') }}">
-                                    <i class="bi bi-people"></i> <span>Manage Customer</span>
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
-                </li>
-                --}}
+
+                <li class="sidebar-section-label">Catalog & Stock</li>
                 <li class="nav-item">
                     <a class="nav-link dropdown-toggle" href="#inventorySubmenu" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="inventorySubmenu">
-                        <i class="bi bi-basket3"></i> <span>Products</span>
+                        <i class="bi bi-box-seam"></i> <span>Products & Catalog</span>
                     </a>
                     <div class="collapse" id="inventorySubmenu">
-                        <ul class="nav flex-column ms-3">
+                        <ul class="nav flex-column">
                             <li class="nav-item">
-                                <a class="nav-link py-2" href="{{ route('admin.Productes') }}">
-                                    <i class="bi bi-card-list"></i> <span>List Product</span>
+                                <a class="nav-link" href="{{ route('admin.Productes') }}">
+                                    <i class="bi bi-card-list"></i> <span>Product Catalog</span>
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link py-2" href="{{ route('admin.Product-brand') }}">
-                                    <i class="bi bi-tags"></i> <span>Product Brand</span>
+                                <a class="nav-link" href="{{ route('admin.Product-brand') }}">
+                                    <i class="bi bi-tags"></i> <span>Product Brands</span>
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link py-2" href="{{ route('admin.Product-category') }}">
-                                    <i class="bi bi-tags-fill"></i> <span>Product Category</span>
+                                <a class="nav-link" href="{{ route('admin.Product-category') }}">
+                                    <i class="bi bi-layers"></i> <span>Categories</span>
                                 </a>
                             </li>
                         </ul>
                     </div>
                 </li>
+
+                <li class="sidebar-section-label">Sales & Billing</li>
                 <li class="nav-item">
-                    <a class="nav-link dropdown-toggle" href="#salesSubmenu" data-bs-toggle="collapse" role="button"
-                        aria-expanded="false" aria-controls="salesSubmenu">
-                        <i class="bi bi-cash-stack"></i> <span>Sales</span>
+                    <a class="nav-link dropdown-toggle" href="#salesSubmenu" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="salesSubmenu">
+                        <i class="bi bi-receipt"></i> <span>Sales & POS</span>
                     </a>
                     <div class="collapse" id="salesSubmenu">
-                        <ul class="nav flex-column ms-3">
+                        <ul class="nav flex-column">
                             <li class="nav-item">
-                                <a class="nav-link py-2" href="{{ route('admin.sales-system') }}">
-                                    <i class="bi bi-plus-circle"></i> <span>Add Sales</span>
+                                <a class="nav-link" href="{{ route('admin.sales-system') }}">
+                                    <i class="bi bi-plus-circle"></i> <span>New Wholesale / Sale</span>
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link py-2" href="{{ route('admin.sales-list') }}">
-                                    <i class="bi bi-table"></i> <span>List Sales</span>
+                                <a class="nav-link" href="{{ route('admin.sales-list') }}">
+                                    <i class="bi bi-table"></i> <span>Sales Invoices</span>
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link py-2" href="{{ route('admin.pos-sales') }}">
-                                    <i class="bi bi-shop"></i> <span>POS Sales</span>
+                                <a class="nav-link" href="{{ route('admin.pos-sales') }}">
+                                    <i class="bi bi-shop"></i> <span>POS Transactions</span>
                                 </a>
                             </li>
-                            {{-- no need him  --}}
-                            {{--
-                            <li class="nav-item">
-                                <a class="nav-link py-2" href="{{ route('admin.due-payments') }}">
-                                    <i class="bi bi-cash-coin"></i> <span>Due Payments</span>
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link py-2" href="{{ route('admin.view-payments') }}">
-                                    <i class="bi bi-credit-card-2-back"></i> <span>View Payments</span>
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link py-2" href="{{ route('admin.return-product') }}">
-                                    <i class="bi bi-collection"></i> <span>Return Product</span>
-                                </a>
-                            </li>
-                            --}}
                         </ul>
                     </div>
                 </li>
+
                 <li class="nav-item">
-                    <a class="nav-link dropdown-toggle" href="#stockSubmenu" data-bs-toggle="collapse" role="button"
-                        aria-expanded="false" aria-controls="stockSubmenu">
-                        <i class="bi bi-file-earmark-text"></i> <span>Quotation</span>
+                    <a class="nav-link dropdown-toggle" href="#stockSubmenu" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="stockSubmenu">
+                        <i class="bi bi-file-earmark-text"></i> <span>Quotations</span>
                     </a>
                     <div class="collapse" id="stockSubmenu">
-                        <ul class="nav flex-column ms-3">
+                        <ul class="nav flex-column">
                             <li class="nav-item">
-                                <a class="nav-link py-2" href="{{ route('admin.quotation-system') }}">
-                                    <i class="bi bi-file-plus"></i> <span>Add Quotation</span>
+                                <a class="nav-link" href="{{ route('admin.quotation-system') }}">
+                                    <i class="bi bi-file-plus"></i> <span>Create Quotation</span>
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link py-2" href="{{ route('admin.quotation-list') }}">
-                                    <i class="bi bi-card-list"></i> <span>List Quotation</span>
+                                <a class="nav-link" href="{{ route('admin.quotation-list') }}">
+                                    <i class="bi bi-card-list"></i> <span>All Quotations</span>
                                 </a>
                             </li>
-                            {{--
-                            <li class="nav-item">
-                                <a class="nav-link py-2" href="{{ route('admin.Product-stock-details') }}">
-                                    <i class="bi bi-shield-lock"></i> <span>Product Stock</span>
-                                </a>
-                            </li>
-                            --}}
                         </ul>
                     </div>
                 </li>
+
+                <li class="sidebar-section-label">Procurement & Returns</li>
                 <li class="nav-item">
-                    <a class="nav-link dropdown-toggle" href="#purchaseSubmenu" data-bs-toggle="collapse" role="button"
-                        aria-expanded="false" aria-controls="purchaseSubmenu">
-                        <i class="bi bi-truck"></i><span>Purchase</span>
+                    <a class="nav-link dropdown-toggle" href="#purchaseSubmenu" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="purchaseSubmenu">
+                        <i class="bi bi-truck"></i> <span>Purchasing</span>
                     </a>
                     <div class="collapse" id="purchaseSubmenu">
-                        <ul class="nav flex-column ms-3">
+                        <ul class="nav flex-column">
                             <li class="nav-item">
-                                <a class="nav-link py-2" href="{{ route('admin.purchase-order-list') }}">
-                                    <i class="bi bi-journal-bookmark"></i> <span>Purchase Order</span>
+                                <a class="nav-link" href="{{ route('admin.purchase-order-list') }}">
+                                    <i class="bi bi-journal-bookmark"></i> <span>Purchase Orders</span>
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link py-2" href="{{ route('admin.grn') }}">
-                                    <i class="bi bi-boxes"></i><span>GRN</span>
+                                <a class="nav-link" href="{{ route('admin.grn') }}">
+                                    <i class="bi bi-boxes"></i> <span>Goods Receive (GRN)</span>
                                 </a>
                             </li>
                         </ul>
                     </div>
                 </li>
+
                 <li class="nav-item">
-                    <a class="nav-link dropdown-toggle" href="#returnSubmenu" data-bs-toggle="collapse" role="button"
-                        aria-expanded="false" aria-controls="returnSubmenu">
-                        <i class="bi bi-arrow-counterclockwise"></i> <span>Return</span>
+                    <a class="nav-link dropdown-toggle" href="#returnSubmenu" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="returnSubmenu">
+                        <i class="bi bi-arrow-counterclockwise"></i> <span>Returns</span>
                     </a>
                     <div class="collapse" id="returnSubmenu">
-                        <ul class="nav flex-column ms-3">
+                        <ul class="nav flex-column">
                             <li class="nav-item">
-                                <a class="nav-link py-2" href="{{ route('admin.return-product') }}">
+                                <a class="nav-link" href="{{ route('admin.return-product') }}">
                                     <i class="bi bi-arrow-return-left"></i> <span>Add Customer Return</span>
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link py-2" href="{{ route('admin.return-list') }}">
-                                    <i class="bi bi-list-check"></i> <span>List Customer Return</span>
+                                <a class="nav-link" href="{{ route('admin.return-list') }}">
+                                    <i class="bi bi-list-check"></i> <span>Customer Returns</span>
                                 </a>
                             </li>
-
                             <li class="nav-item">
-                                <a class="nav-link py-2" href="{{ route('admin.return-supplier') }}">
+                                <a class="nav-link" href="{{ route('admin.return-supplier') }}">
                                     <i class="bi bi-arrow-return-left"></i> <span>Add Supplier Return</span>
                                 </a>
                             </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ route('admin.list-supplier-return') }}">
+                                    <i class="bi bi-list-check"></i> <span>Supplier Returns</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </li>
 
-                            <li class="nav-item">
-                                <a class="nav-link py-2" href="{{ route('admin.list-supplier-return') }}">
-                                    <i class="bi bi-list-check"></i> <span>List Supplier Return</span>
-                                </a>
-                            </li>
-
-                        </ul>
-                    </div>
-                </li>
-                {{-- // cheque / banks --}}
+                <li class="sidebar-section-label">Finance & Treasury</li>
                 <li class="nav-item">
-                    <a class="nav-link dropdown-toggle" href="#banksSubmenu" data-bs-toggle="collapse" role="button"
-                        aria-expanded="false" aria-controls="banksSubmenu">
-                        <i class="bi bi-bank"></i> <span>Cheque / Banks</span>
-                    </a>
-                    <div class="collapse" id="banksSubmenu">
-                        <ul class="nav flex-column ms-3">
-                            <li class="nav-item">
-                                <a class="nav-link py-2" href="{{ route('admin.day-summary') }}">
-                                    <i class="bi bi-cash-stack"></i> <span>Deposit By Cash</span>
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link py-2" href="{{ route('admin.cheque-list') }}">
-                                    <i class="bi bi-card-text"></i> <span>Cheque List</span>
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link py-2" href="{{ route('admin.return-cheque') }}">
-                                    <i class="bi bi-arrow-left-right"></i> <span>Return Cheque</span>
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
-                </li>
-                {{--
-                <li class="nav-item">
-                    <a class="nav-link py-2" href="{{ route('admin.income') }}">
-                        <i class="bi bi-cash-stack"></i> <span>Income</span>
-                    </a>
-                </li>
-                --}}
-                {{-- // Expensive  --}}
-                <li class="nav-item">
-                    <a class="nav-link dropdown-toggle" href="#expensesSubmenu" data-bs-toggle="collapse" role="button"
-                        aria-expanded="false" aria-controls="expensesSubmenu">
-                        <i class="bi bi-wallet2"></i> <span>Expenses</span>
-                    </a>
-                    <div class="collapse" id="expensesSubmenu">
-                        <ul class="nav flex-column ms-3">
-                            <li class="nav-item">
-                                <a class="nav-link py-2" href="{{ route('admin.expenses') }}">
-                                    <i class="bi bi-wallet2"></i> <span>List Expenses</span>
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
-                </li>
-                <!-- //add financing -->
-                <li class="nav-item">
-                    <a class="nav-link dropdown-toggle" href="#paymentSubmenu" data-bs-toggle="collapse" role="button"
-                        aria-expanded="false" aria-controls="paymentSubmenu">
-                        <i class="bi bi-receipt-cutoff"></i> <span>Payment Management</span>
+                    <a class="nav-link dropdown-toggle" href="#paymentSubmenu" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="paymentSubmenu">
+                        <i class="bi bi-receipt-cutoff"></i> <span>Payments & Receipts</span>
                     </a>
                     <div class="collapse" id="paymentSubmenu">
-                        <ul class="nav flex-column ms-3">
+                        <ul class="nav flex-column">
                             <li class="nav-item">
-                                <a class="nav-link py-2" href="{{ route('admin.add-customer-receipt') }}">
-                                    <i class="bi bi-person-plus"></i> <span>Add Customer Receipt</span>
+                                <a class="nav-link" href="{{ route('admin.add-customer-receipt') }}">
+                                    <i class="bi bi-person-plus"></i> <span>Customer Receipt</span>
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link py-2" href="{{ route('admin.list-customer-receipt') }}">
-                                    <i class="bi bi-people-fill"></i> <span>List Customer Receipt</span>
+                                <a class="nav-link" href="{{ route('admin.list-customer-receipt') }}">
+                                    <i class="bi bi-people-fill"></i> <span>Customer Receipt Log</span>
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link py-2" href="{{ route('admin.add-supplier-receipt') }}">
-                                    <i class="bi bi-truck-flatbed"></i> <span>Add Supplier Payment</span>
+                                <a class="nav-link" href="{{ route('admin.add-supplier-receipt') }}">
+                                    <i class="bi bi-truck-flatbed"></i> <span>Supplier Payment</span>
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link py-2" href="{{ route('admin.list-supplier-receipt') }}">
-                                    <i class="bi bi-clipboard-data"></i> <span>List Supplier Payment</span>
+                                <a class="nav-link" href="{{ route('admin.list-supplier-receipt') }}">
+                                    <i class="bi bi-clipboard-data"></i> <span>Supplier Payment Log</span>
                                 </a>
                             </li>
                         </ul>
                     </div>
                 </li>
-                {{-- // people management --}}
+
                 <li class="nav-item">
-                    <a class="nav-link dropdown-toggle" href="#peopleSubmenu" data-bs-toggle="collapse" role="button"
-                        aria-expanded="false" aria-controls="peopleSubmenu">
-                        <i class="bi bi-people-fill"></i> <span>People</span>
+                    <a class="nav-link dropdown-toggle" href="#banksSubmenu" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="banksSubmenu">
+                        <i class="bi bi-bank"></i> <span>Cheques & Banking</span>
+                    </a>
+                    <div class="collapse" id="banksSubmenu">
+                        <ul class="nav flex-column">
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ route('admin.day-summary') }}">
+                                    <i class="bi bi-cash-stack"></i> <span>Cash Deposit</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ route('admin.cheque-list') }}">
+                                    <i class="bi bi-card-text"></i> <span>Cheque Register</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ route('admin.return-cheque') }}">
+                                    <i class="bi bi-arrow-left-right"></i> <span>Returned Cheques</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ route('admin.expenses') }}">
+                        <i class="bi bi-wallet2"></i> <span>Expenses</span>
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ route('admin.income') }}">
+                        <i class="bi bi-calendar2-check"></i> <span>Day Summary</span>
+                    </a>
+                </li>
+
+                <li class="sidebar-section-label">People & Insights</li>
+                <li class="nav-item">
+                    <a class="nav-link dropdown-toggle" href="#peopleSubmenu" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="peopleSubmenu">
+                        <i class="bi bi-people"></i> <span>Directory & People</span>
                     </a>
                     <div class="collapse" id="peopleSubmenu">
-                        <ul class="nav flex-column ms-3">
+                        <ul class="nav flex-column">
                             <li class="nav-item">
-                                <a class="nav-link py-2" href="{{ route('admin.supplier-management') }}">
-                                    <i class="bi bi-people"></i> <span>List Suppliers</span>
+                                <a class="nav-link" href="{{ route('admin.supplier-management') }}">
+                                    <i class="bi bi-building"></i> <span>Suppliers</span>
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link py-2" href="{{ route('admin.manage-customer') }}">
-                                    <i class="bi bi-person-lines-fill"></i> <span>List Customer</span>
+                                <a class="nav-link" href="{{ route('admin.manage-customer') }}">
+                                    <i class="bi bi-person-lines-fill"></i> <span>Customers</span>
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link py-2 " href="{{ route('admin.manage-staff') }}">
-                                    <i class="bi bi-person-badge"></i> <span>List Staff</span>
+                                <a class="nav-link" href="{{ route('admin.manage-staff') }}">
+                                    <i class="bi bi-person-badge"></i> <span>Staff Members</span>
                                 </a>
                             </li>
                         </ul>
                     </div>
                 </li>
-            {{--<li>
-                    <a class="nav-link" href="{{ route('admin.store-billing') }}" target="_blank">
-                        <i class="bi bi-cash"></i> <span>POS</span>
-                    </a>
-                </li>--}}
-                <li>
-                    <a class="nav-link" href="{{ route('admin.income') }}">
-                        <i class="bi bi-file-earmark-bar-graph"></i> <span>Day Summary</span>
-                    </a>
-                </li>
-                <li>
+
+                <li class="nav-item">
                     <a class="nav-link" href="{{ route('admin.reports') }}">
-                        <i class="bi bi-file-earmark-bar-graph"></i> <span>Reports</span>
+                        <i class="bi bi-file-earmark-bar-graph"></i> <span>Reports Center</span>
                     </a>
                 </li>
-                <li>
+                <li class="nav-item">
                     <a class="nav-link" href="{{ route('admin.analytics') }}">
-                        <i class="bi bi-bar-chart"></i> <span>Analytics</span>
+                        <i class="bi bi-bar-chart-line"></i> <span>Analytics</span>
                     </a>
                 </li>
-                <li>
+                <li class="nav-item">
                     <a class="nav-link" href="{{ route('admin.profit-loss') }}">
                         <i class="bi bi-graph-up-arrow"></i> <span>Profit & Loss</span>
                     </a>
                 </li>
-                <li>
+                <li class="nav-item">
                     <a class="nav-link" href="{{ route('admin.settings') }}">
-                        <i class="bi bi-gear"></i> <span>Settings</span>
+                        <i class="bi bi-sliders"></i> <span>System Settings</span>
                     </a>
                 </li>
             </ul>
-        </div>
+        </aside>
 
-        <!-- Top Navigation Bar -->
-        <nav class="top-bar d-flex justify-content-between align-items-center">
-            <!-- Sidebar toggle button -->
-            <button id="sidebarToggler" class="btn btn-sm px-2 py-1  d-flex align-items-center" style="color:#ffffff; border-color:#ffffff;">
-                <i class="bi bi-list fs-5"></i>
-            </button>
+        <!-- ============ TOP NAVIGATION BAR ============ -->
+        <nav class="top-bar justify-content-between">
+            <div class="d-flex align-items-center gap-3">
+                <button id="sidebarToggler" type="button" class="topbar-toggle-btn" aria-label="Toggle Sidebar">
+                    <i class="bi bi-layout-sidebar-inset fs-6"></i>
+                </button>
 
-            <!-- Centered Company Name (hidden on small screens) -->
-            <div class="flex-grow-1 d-none d-md-flex justify-content-center">
-                <h5 class="m-0 fw-bold" style="color: #d4af37; letter-spacing: -0.02em;">Five Fingers Gem and Jewellery</h5>
+                <div class="topbar-brand-title d-none d-md-flex">
+                    <h5>Five Fingers Gem &amp; Jewellery</h5>
+                    <span class="badge bg-primary">Atelier ERP</span>
+                </div>
             </div>
+
             @php
-            use App\Models\CashInHand as CashModel;
-            $cashInHand = CashModel::where('key', 'cash in hand')->value('value') ?? 0;
+                use App\Models\CashInHand as CashModel;
+                $cashInHand = CashModel::where('key', 'cash in hand')->value('value') ?? 0;
             @endphp
 
-            <!-- Editable Cash in Hand Display -->
-            <div class="badge  bg-opacity-10 rounded-pill shadow-sm border  border-opacity-25 d-flex align-items-center gap-2 me-2 "
-                style="color:#8eb922;border-color:#8eb922; font-size: 0.9rem; cursor: pointer;"
-                onclick="handlePOSClick()"
-                role="button">
-                <div class="d-flex align-items-center gap-1 px-2 py-1 fs-6">
-                    <i class="bi bi-plus-circle"></i>
-                    <span class="fw-semibold">POS</span>
-                </div>
-            </div>
-
-            <!-- Reopen POS Button (visible only if today's POS session is closed) -->
-            <div id="reopenPosBtnContainer" style="display:none;">
-                <button type="button" class=" rounded-pill shadow-sm border border-opacity-25 d-flex align-items-center gap-2 me-2"
-                    style="font-size: 0.9rem; background-color:white; color:red; cursor: pointer;"
-                    onclick="showReopenPOSModal()">
-                    <i class="bi bi-unlock"></i>
+            <div class="d-flex align-items-center gap-2 ms-auto">
+                <!-- POS Quick Launch Pill -->
+                <button type="button" class="topbar-pill pos-pill" onclick="handlePOSClick()" title="Open Point of Sale Terminal">
+                    <i class="bi bi-terminal-plus"></i>
+                    <span>POS Terminal</span>
                 </button>
-            </div>
 
-
-
-            <!-- Admin dropdown -->
-            <div class="dropdown ms-auto">
-                <div class="admin-info dropdown-toggle" id="adminDropdown" role="button" data-bs-toggle="dropdown"
-                    aria-expanded="false">
-                    <div class="admin-avatar">A</div>
-                    <div class="admin-name">Admin</div>
+                <!-- Reopen POS Button (visible only if today's POS session is closed) -->
+                <div id="reopenPosBtnContainer" style="display:none;">
+                    <button type="button" class="topbar-pill" style="border-color:var(--red-line);color:var(--red);background:var(--red-soft)" onclick="showReopenPOSModal()" title="Reopen Closed Register">
+                        <i class="bi bi-unlock"></i>
+                        <span class="d-none d-sm-inline">Reopen POS</span>
+                    </button>
                 </div>
-                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="adminDropdown">
-                    <li>
-                        <a class="dropdown-item" href="{{ route('profile.show') }}">
-                            <i class="bi bi-person me-2"></i>My Profile
-                        </a>
-                    </li>
-                    <li>
-                        <a class="dropdown-item" href="{{ route('admin.settings') }}">
-                            <i class="bi bi-gear me-2"></i>Settings
-                        </a>
-                    </li>
-                    <li>
-                        <hr class="dropdown-divider">
-                    </li>
-                    <li>
-                        <form method="POST" action="{{ route('logout') }}" class="mb-0">
-                            @csrf
-                            <button type="submit" class="dropdown-item text-danger">
-                                <i class="bi bi-box-arrow-right me-2"></i>Logout
-                            </button>
-                        </form>
-                    </li>
-                </ul>
+
+                <!-- Switch to Production Atelier -->
+                <a href="{{ route('production.products') }}" class="topbar-pill d-none d-sm-inline-flex" title="Switch to Jewellery Production Atelier">
+                    <i class="bi bi-gem" style="color:var(--gold)"></i>
+                    <span>Production</span>
+                </a>
+
+                <!-- Theme Toggle Button -->
+                <button type="button" class="topbar-icon-btn" id="themeToggleBtn" onclick="toggleAtelierTheme()" title="Switch Light / Dark Theme" aria-label="Toggle color theme">
+                    <i class="bi bi-moon-stars" id="themeToggleIcon"></i>
+                </button>
+
+                <!-- Admin Profile Dropdown -->
+                <div class="dropdown">
+                    <div class="admin-info dropdown-toggle" id="adminDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <div class="admin-avatar">{{ strtoupper(substr(auth()->user()->name ?? 'A', 0, 1)) }}</div>
+                        <div class="admin-name d-none d-sm-block">{{ auth()->user()->name ?? 'Admin' }}</div>
+                        <i class="bi bi-chevron-down" style="font-size:10px;opacity:0.65"></i>
+                    </div>
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="adminDropdown">
+                        <li class="px-3 py-2 border-bottom" style="border-color:var(--line) !important">
+                            <div class="fw-bold" style="font-size:13px;color:var(--text)">{{ auth()->user()->name ?? 'Administrator' }}</div>
+                            <div style="font-size:11.5px;color:var(--text-3)">{{ auth()->user()->email ?? '' }}</div>
+                        </li>
+                        <li class="mt-1">
+                            <a class="dropdown-item" href="{{ route('profile.show') }}">
+                                <i class="bi bi-person me-2"></i>My Profile
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="{{ route('admin.settings') }}">
+                                <i class="bi bi-gear me-2"></i>System Settings
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="{{ route('production.products') }}">
+                                <i class="bi bi-gem me-2"></i>Production Atelier
+                            </a>
+                        </li>
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+                        <li>
+                            <form method="POST" action="{{ route('logout') }}" class="mb-0">
+                                @csrf
+                                <button type="submit" class="dropdown-item text-danger">
+                                    <i class="bi bi-box-arrow-right me-2"></i>Sign Out
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
             </div>
         </nav>
+
         <!-- Modal for Updating Cash-in-Hand -->
         <div class="modal fade" id="editCashAdminModal" tabindex="-1" aria-labelledby="editCashAdminModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-header">
                         <h5 class="modal-title fw-bold">
-                            <i class="bi bi-wallet2 text-warning me-2"></i> Open POS Session - {{ date('M d, Y') }}
+                            <i class="bi bi-wallet2 me-2" style="color:var(--gold)"></i> Open POS Session — {{ date('M d, Y') }}
                         </h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                     </div>
@@ -1198,24 +419,22 @@
                         @csrf
                         <div class="modal-body">
                             @php
-                            // Get yesterday's closing cash
-                            use App\Models\POSSession;
-                            use Carbon\Carbon;
+                                use App\Models\POSSession;
+                                use Carbon\Carbon;
 
-                            $yesterday = Carbon::yesterday();
-                            $yesterdaySession = POSSession::where('user_id', Auth::id())
-                            ->where('session_date', $yesterday)
-                            ->where('status', 'closed')
-                            ->first();
+                                $yesterday = Carbon::yesterday();
+                                $yesterdaySession = POSSession::where('user_id', Auth::id())
+                                    ->where('session_date', $yesterday)
+                                    ->where('status', 'closed')
+                                    ->first();
 
-                            $lastClosingCash = $yesterdaySession ? $yesterdaySession->closing_cash : $cashInHand;
+                                $lastClosingCash = $yesterdaySession ? $yesterdaySession->closing_cash : $cashInHand;
                             @endphp
 
-                            <!-- Amount Input -->
                             <div class="mb-4">
                                 <label class="form-label fw-semibold">Opening Cash Amount *</label>
                                 <div class="input-group">
-                                    <span class="input-group-text bg-light">Rs.</span>
+                                    <span class="input-group-text">Rs.</span>
                                     <input type="number"
                                         step="0.01"
                                         class="form-control form-control-lg"
@@ -1225,12 +444,11 @@
                                         placeholder="Enter opening cash amount"
                                         required>
                                 </div>
-                                <div class="form-text">
+                                <div class="form-text" style="color:var(--text-3)">
                                     Enter the cash amount to start your POS session
                                 </div>
                             </div>
 
-                            <!-- Previous Day Info -->
                             @if($yesterdaySession)
                             <div class="alert alert-info mb-3">
                                 <i class="bi bi-info-circle me-2"></i>
@@ -1240,31 +458,27 @@
                             </div>
                             @endif
 
-                            <!-- Current Cash in Hand -->
-                            <div class="p-3 bg-success bg-opacity-10 rounded-3 border border-success border-opacity-25">
-                                <h6 class="fw-bold text-dark mb-2">
-                                    <i class="bi bi-calculator text-success me-2"></i> System Cash in Hand
+                            <div class="p-3 rounded-3" style="background:var(--green-soft);border:1px solid var(--green-line)">
+                                <h6 class="fw-bold mb-2" style="color:var(--text)">
+                                    <i class="bi bi-calculator me-2" style="color:var(--green)"></i> System Cash in Hand
                                 </h6>
                                 <div class="d-flex justify-content-between small">
-                                    <span class="text-muted">Current Balance:</span>
-                                    <span class="fw-semibold text-success">Rs. {{ number_format($cashInHand, 2) }}</span>
+                                    <span style="color:var(--text-2)">Current Balance:</span>
+                                    <span class="fw-bold" style="color:var(--green)">Rs. {{ number_format($cashInHand, 2) }}</span>
                                 </div>
                             </div>
-
                         </div>
 
-                        <div class="modal-footer border-0">
-                            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
-                            <button type="submit" class="btn btn-success text-white">
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-primary">
                                 <i class="bi bi-check2-circle me-1"></i> Open POS Session
                             </button>
                         </div>
                     </form>
-
                 </div>
             </div>
         </div>
-
 
         <!-- Main Content -->
         <main class="main-content">
@@ -1275,14 +489,14 @@
         <div class="modal fade" id="reopenPOSModal" tabindex="-1" aria-labelledby="reopenPOSModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
-                    <div class="modal-header bg-danger text-white">
+                    <div class="modal-header">
                         <h5 class="modal-title" id="reopenPOSModalLabel">
-                            <i class="bi bi-unlock me-2"></i> Reopen POS Session
+                            <i class="bi bi-unlock me-2" style="color:var(--red)"></i> Reopen POS Session
                         </h5>
-                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
-                        <p>Are you sure you want to change today's POS session status from <strong>Closed</strong> to <strong>Open</strong>?<br>This will allow new POS sales for today.</p>
+                        <p class="mb-0">Are you sure you want to change today's POS session status from <strong>Closed</strong> to <strong>Open</strong>?<br>This will allow new POS sales for today.</p>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
@@ -1295,32 +509,75 @@
 
     <!-- Bootstrap JS Bundle with Popper -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-    <!-- SweetAlert2 from CDN (only need this one line) -->
+    <!-- SweetAlert2 -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <!-- Include jQuery (required by Bootstrap 4 modal) -->
+    <!-- jQuery -->
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 
     @livewireScripts
     <script>
+        // Theme synchronization & toggle (following modern-web-guidance dark-mode-toggle)
+        function syncThemeToggleIcon() {
+            const current = document.documentElement.getAttribute('data-theme') || 'light';
+            const icon = document.getElementById('themeToggleIcon');
+            if (icon) {
+                icon.className = current === 'dark' ? 'bi bi-sun-fill' : 'bi bi-moon-stars';
+                icon.style.color = current === 'dark' ? 'var(--gold)' : 'var(--text-2)';
+            }
+        }
+
+        function toggleAtelierTheme() {
+            const current = document.documentElement.getAttribute('data-theme') ||
+                (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+            const target = current === 'dark' ? 'light' : 'dark';
+            const sysScheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            const meta = document.querySelector('meta[name="color-scheme"]');
+
+            try {
+                if (target === sysScheme) {
+                    localStorage.removeItem('color-scheme');
+                    if (meta) meta.content = 'light dark';
+                } else {
+                    localStorage.setItem('color-scheme', target);
+                    if (meta) meta.content = target;
+                }
+                localStorage.setItem('production-theme', target);
+            } catch (e) {}
+
+            document.documentElement.setAttribute('data-theme', target);
+            syncThemeToggleIcon();
+        }
+
+        window.addEventListener('storage', function(e) {
+            if (e.key === 'color-scheme' || e.key === 'production-theme') {
+                const val = localStorage.getItem('color-scheme') || localStorage.getItem('production-theme');
+                const meta = document.querySelector('meta[name="color-scheme"]');
+                if (val === 'dark' || val === 'light') {
+                    if (meta) meta.content = val;
+                    document.documentElement.setAttribute('data-theme', val);
+                } else {
+                    if (meta) meta.content = 'light dark';
+                    document.documentElement.setAttribute('data-theme', window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+                }
+                syncThemeToggleIcon();
+            }
+        });
+
         document.addEventListener('DOMContentLoaded', function() {
-            // Define all elements once
+            syncThemeToggleIcon();
+
             const sidebarToggler = document.getElementById('sidebarToggler');
             const sidebar = document.querySelector('.sidebar');
             const topBar = document.querySelector('.top-bar');
             const mainContent = document.querySelector('.main-content');
 
-            // Initialize sidebar state
             function initializeSidebar() {
-                // Check if sidebar state is saved in localStorage
                 const sidebarCollapsed = localStorage.getItem('sidebar-collapsed') === 'true';
-
                 if (sidebarCollapsed && window.innerWidth >= 768) {
                     sidebar.classList.add('collapsed');
                     topBar.classList.add('collapsed');
                     mainContent.classList.add('collapsed');
                 }
-
-                // On mobile, always start with sidebar hidden
                 if (window.innerWidth < 768) {
                     sidebar.classList.remove('show');
                     topBar.classList.remove('collapsed');
@@ -1328,35 +585,22 @@
                 }
             }
 
-            // Toggle sidebar function
             function toggleSidebar(event) {
-                if (event) {
-                    event.stopPropagation();
-                }
-
+                if (event) event.stopPropagation();
                 if (window.innerWidth < 768) {
-                    // Mobile behavior
                     sidebar.classList.toggle('show');
                 } else {
-                    // Desktop behavior
                     sidebar.classList.toggle('collapsed');
                     topBar.classList.toggle('collapsed');
                     mainContent.classList.toggle('collapsed');
-
-                    // Save state to localStorage
                     localStorage.setItem('sidebar-collapsed', sidebar.classList.contains('collapsed'));
                 }
             }
 
-            // Handle sidebar interactions
             if (sidebarToggler && sidebar) {
-                // Initialize sidebar
                 initializeSidebar();
-
-                // Set up single click handler
                 sidebarToggler.addEventListener('click', toggleSidebar);
 
-                // Close sidebar when clicking outside on mobile
                 document.addEventListener('click', function(event) {
                     if (window.innerWidth < 768 &&
                         sidebar.classList.contains('show') &&
@@ -1366,24 +610,14 @@
                     }
                 });
 
-                // Handle window resize
                 window.addEventListener('resize', function() {
                     if (window.innerWidth >= 768) {
                         sidebar.classList.remove('show');
-
-                        // Restore collapsed state on desktop
                         const sidebarCollapsed = localStorage.getItem('sidebar-collapsed') === 'true';
-                        if (sidebarCollapsed) {
-                            sidebar.classList.add('collapsed');
-                            topBar.classList.add('collapsed');
-                            mainContent.classList.add('collapsed');
-                        } else {
-                            sidebar.classList.remove('collapsed');
-                            topBar.classList.remove('collapsed');
-                            mainContent.classList.remove('collapsed');
-                        }
+                        sidebar.classList.toggle('collapsed', sidebarCollapsed);
+                        topBar.classList.toggle('collapsed', sidebarCollapsed);
+                        mainContent.classList.toggle('collapsed', sidebarCollapsed);
                     } else {
-                        // On mobile, remove collapsed styles
                         topBar.classList.remove('collapsed');
                         mainContent.classList.remove('collapsed');
                     }
@@ -1395,145 +629,33 @@
             if (tabs.length > 0) {
                 tabs.forEach(tab => {
                     tab.addEventListener('click', function() {
-                        // Remove active class from all tabs
                         tabs.forEach(t => t.classList.remove('active'));
-
-                        // Add active class to clicked tab
                         this.classList.add('active');
-
-                        // Hide all tab contents
                         document.querySelectorAll('.tab-content').forEach(content => {
                             content.classList.remove('active');
                         });
-
-                        // Show the selected tab content
                         const tabId = this.getAttribute('data-tab');
-                        document.getElementById(tabId).classList.add('active');
+                        const targetEl = document.getElementById(tabId);
+                        if (targetEl) targetEl.classList.add('active');
                     });
                 });
             }
 
-            // Chart Initialization with proper cleanup
-            const salesChartEl = document.getElementById('salesChart');
-            let salesChart = null;
-
-            function initializeChart() {
-                if (salesChartEl) {
-                    // Destroy existing chart if it exists
-                    if (window.salesChart) {
-                        window.salesChart.destroy();
-                    }
-
-                    const ctx = salesChartEl.getContext('2d');
-                    window.salesChart = new Chart(ctx, {
-                        // Your existing chart configuration
-                        type: 'line',
-                        data: {
-                            // Your chart data
-                        },
-                        options: {
-                            responsive: true,
-                            maintainAspectRatio: false,
-                            plugins: {
-                                legend: {
-                                    display: false
-                                }
-                            },
-                            scales: {
-                                y: {
-                                    beginAtZero: true
-                                }
-                            }
-                        }
-                    });
-                }
-            }
-
-            // Initialize chart
-            initializeChart();
-
-            // Re-initialize chart when Livewire updates
-            document.addEventListener('livewire:load', function() {
-                Livewire.hook('message.processed', () => {
-                    initializeChart();
-                });
-            });
-
-            // General submenu activation logic
-            function activateParentMenuIfSubmenuActive(parentToggleSelector, submenuSelector) {
-                const parentToggle = document.querySelector(parentToggleSelector);
-                const submenu = document.querySelector(submenuSelector);
-                const submenuLinks = submenu ? submenu.querySelectorAll('.nav-link') : [];
-
-                let active = false;
-                const currentPath = window.location.pathname;
-
-                submenuLinks.forEach(link => {
-                    const href = link.getAttribute('href');
-                    if (href && href !== '#') {
-                        const hrefPath = href.replace(/^(https?:\/\/[^\/]+)/, '').split('?')[0];
-                        const linkIsActive = currentPath === hrefPath ||
-                            currentPath.endsWith(hrefPath) ||
-                            currentPath.includes(hrefPath);
-
-                        if (linkIsActive) {
-                            link.classList.add('active');
-                            active = true;
-                        }
-                    }
-                });
-
-                if (active && parentToggle && submenu) {
-                    // Remove active from all main nav links
-                    document.querySelectorAll('.sidebar > .nav > .nav-item > .nav-link:not(.dropdown-toggle)').forEach(link => {
-                        link.classList.remove('active');
-                    });
-                    parentToggle.classList.add('active');
-                    parentToggle.setAttribute('aria-expanded', 'true');
-                    submenu.classList.add('show');
-                }
-            }
-
-            // Initialize both HR and Inventory submenus
-            activateParentMenuIfSubmenuActive('a[href="#hrSubmenu"]', '#hrSubmenu');
-            activateParentMenuIfSubmenuActive('a[href="#inventorySubmenu"]', '#inventorySubmenu');
-            activateParentMenuIfSubmenuActive('a[href="#salesSubmenu"]', '#salesSubmenu');
-            activateParentMenuIfSubmenuActive('a[href="#stockSubmenu"]', '#stockSubmenu');
-            activateParentMenuIfSubmenuActive('a[href="#purchaseSubmenu"]', '#purchaseSubmenu');
-
-            // Replace the existing submenu activation logic with this comprehensive function
+            // Set active sidebar menu item
             function setActiveMenuItem() {
-                // Get current path
                 const currentPath = window.location.pathname;
+                document.querySelectorAll('.sidebar .nav-link').forEach(link => link.classList.remove('active'));
+                document.querySelectorAll('.collapse').forEach(submenu => submenu.classList.remove('show'));
+                document.querySelectorAll('.dropdown-toggle').forEach(toggle => toggle.setAttribute('aria-expanded', 'false'));
 
-                // First clear all active states
-                document.querySelectorAll('.sidebar .nav-link').forEach(link => {
-                    link.classList.remove('active');
-                });
-
-                // Reset all expanded states for dropdowns
-                document.querySelectorAll('.collapse').forEach(submenu => {
-                    submenu.classList.remove('show');
-                });
-                document.querySelectorAll('.dropdown-toggle').forEach(toggle => {
-                    toggle.setAttribute('aria-expanded', 'false');
-                });
-
-                // Check for exact match first (highest priority)
                 let activeFound = false;
-
-                // First try to find exact matches
                 document.querySelectorAll('.sidebar .nav-link').forEach(link => {
                     const href = link.getAttribute('href');
                     if (href && href !== '#' && !href.startsWith('#')) {
                         const hrefPath = href.replace(/^(https?:\/\/[^\/]+)/, '').split('?')[0];
-
-                        // Exact match gets priority
                         if (currentPath === hrefPath) {
                             link.classList.add('active');
                             activeFound = true;
-
-                            // If this is a submenu link, expand its parent
                             const submenu = link.closest('.collapse');
                             if (submenu) {
                                 submenu.classList.add('show');
@@ -1547,18 +669,13 @@
                     }
                 });
 
-                // If no exact match was found, try partial matches
                 if (!activeFound) {
                     document.querySelectorAll('.sidebar .nav-link').forEach(link => {
                         const href = link.getAttribute('href');
                         if (href && href !== '#' && !href.startsWith('#')) {
                             const hrefPath = href.replace(/^(https?:\/\/[^\/]+)/, '').split('?')[0];
-
-                            // Skip root path to avoid false positives
                             if (hrefPath !== '/' && currentPath.includes(hrefPath)) {
                                 link.classList.add('active');
-
-                                // If this is a submenu link, expand its parent
                                 const submenu = link.closest('.collapse');
                                 if (submenu) {
                                     submenu.classList.add('show');
@@ -1574,137 +691,94 @@
                 }
             }
 
-            // Add this at the end of your document.addEventListener('DOMContentLoaded') function
             setActiveMenuItem();
-
-            // Function to handle sidebar height and scrolling
-            function adjustSidebarHeight() {
-                const sidebar = document.querySelector('.sidebar');
-                const windowHeight = window.innerHeight;
-
-                if (sidebar) {
-                    // Ensure the sidebar takes the full viewport height
-                    sidebar.style.height = windowHeight + 'px';
-
-                    // Check if content is taller than viewport
-                    const sidebarContent = sidebar.querySelector('.nav.flex-column');
-                    if (sidebarContent && sidebarContent.scrollHeight > windowHeight) {
-                        // Add a class to indicate scrollable content
-                        sidebar.classList.add('scrollable');
-                    } else {
-                        sidebar.classList.remove('scrollable');
-                    }
-                }
-            }
-
-            // Run on load and resize
-            adjustSidebarHeight();
-            window.addEventListener('resize', adjustSidebarHeight);
         });
 
-        //cash in hand popup model 
         window.addEventListener('close-modal', event => {
             const modalId = event.detail.modalId;
-            const modal = bootstrap.Modal.getInstance(document.getElementById(modalId));
-            if (modal) modal.hide();
+            const modalEl = document.getElementById(modalId);
+            if (modalEl) {
+                const modal = bootstrap.Modal.getInstance(modalEl);
+                if (modal) modal.hide();
+            }
         });
 
-
-        // Check POS session status and update UI (show/hide Reopen POS button)
         function checkPOSSessionStatus() {
             fetch("{{ route('admin.check-pos-session') }}", {
-                    method: 'GET',
-                    headers: {
-                        'X-Requested-With': 'XMLHttpRequest',
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-                    }
-                })
-                .then(response => response.json())
-                .then(data => {
-                    // Show Reopen POS button if session is closed
-                    const reopenBtnContainer = document.getElementById('reopenPosBtnContainer');
-                    if (data.closed === true) {
-                        if (reopenBtnContainer) reopenBtnContainer.style.display = '';
-                    } else {
-                        if (reopenBtnContainer) reopenBtnContainer.style.display = 'none';
-                    }
-                })
-                .catch(() => {
-                    // On error, hide button
-                    const reopenBtnContainer = document.getElementById('reopenPosBtnContainer');
-                    if (reopenBtnContainer) reopenBtnContainer.style.display = 'none';
-                });
+                method: 'GET',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                const reopenBtnContainer = document.getElementById('reopenPosBtnContainer');
+                if (reopenBtnContainer) {
+                    reopenBtnContainer.style.display = data.closed === true ? '' : 'none';
+                }
+            })
+            .catch(() => {
+                const reopenBtnContainer = document.getElementById('reopenPosBtnContainer');
+                if (reopenBtnContainer) reopenBtnContainer.style.display = 'none';
+            });
         }
 
-        // Call on page load
         document.addEventListener('DOMContentLoaded', checkPOSSessionStatus);
 
-        // Handle POS button click - check if closed before redirecting
         function handlePOSClick() {
             fetch("{{ route('admin.check-pos-session') }}", {
-                    method: 'GET',
-                    headers: {
-                        'X-Requested-With': 'XMLHttpRequest',
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-                    }
-                })
-                .then(response => response.json())
-                .then(data => {
-                    if (data.closed === true) {
-                        Swal.fire({
-                            icon: 'warning',
-                            title: 'Register Already Closed',
-                            text: 'The POS register has already been closed for today. You cannot access the POS system again until tomorrow.',
-                            confirmButtonText: 'OK',
-                            confirmButtonColor: '#3b5b0c'
-                        });
-                        return;
-                    }
-                    window.open("{{ route('admin.store-billing') }}", '_blank');
-                })
-                .catch(() => {
-                    window.open("{{ route('admin.store-billing') }}", '_blank');
-                });
+                method: 'GET',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.closed === true) {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Register Already Closed',
+                        text: 'The POS register has already been closed for today. You cannot access the POS system again until tomorrow.',
+                        confirmButtonText: 'OK',
+                        confirmButtonColor: '#b38827'
+                    });
+                    return;
+                }
+                window.open("{{ route('admin.store-billing') }}", '_blank');
+            })
+            .catch(() => {
+                window.open("{{ route('admin.store-billing') }}", '_blank');
+            });
         }
 
-        // Show Reopen POS modal
         function showReopenPOSModal() {
             const modal = new bootstrap.Modal(document.getElementById('reopenPOSModal'));
             modal.show();
         }
 
-        // Handle Reopen POS confirmation
         function reopenPOSSession() {
-            // Hide modal
             const modal = bootstrap.Modal.getInstance(document.getElementById('reopenPOSModal'));
             if (modal) modal.hide();
-
-            // Redirect to store billing page
-            // The mount() method will detect closed session and show opening cash modal
             window.location.href = "{{ route('admin.store-billing') }}";
         }
 
-        // Update the form submission to redirect to POS after updating cash
-        document.getElementById('cashInHandForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-
-            const formData = new FormData(this);
-
-            fetch(this.action, {
+        const cashForm = document.getElementById('cashInHandForm');
+        if (cashForm) {
+            cashForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const formData = new FormData(this);
+                fetch(this.action, {
                     method: 'POST',
                     body: formData,
-                    headers: {
-                        'X-Requested-With': 'XMLHttpRequest'
-                    }
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
                 })
                 .then(response => response.json())
                 .then(data => {
                     if (data.success) {
-                        // Close modal
                         const modal = bootstrap.Modal.getInstance(document.getElementById('editCashAdminModal'));
-                        modal.hide();
-
-                        // Show success message and redirect to POS
+                        if (modal) modal.hide();
                         Swal.fire({
                             icon: 'success',
                             title: 'Success!',
@@ -1712,7 +786,6 @@
                             showConfirmButton: false,
                             timer: 1500
                         }).then(() => {
-                            // Redirect to store billing page in same window
                             window.location.href = "{{ route('admin.store-billing') }}";
                         });
                     } else {
@@ -1723,9 +796,9 @@
                     console.error('Error:', error);
                     Swal.fire('Error!', 'An error occurred while updating cash-in-hand', 'error');
                 });
-        });
+            });
+        }
     </script>
     @stack('scripts')
 </body>
-
 </html>

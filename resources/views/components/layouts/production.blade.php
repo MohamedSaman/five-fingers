@@ -9,12 +9,20 @@
     <title>{{ $title ?? 'Production' }} · Five Fingers</title>
     <link rel="icon" type="image/png" href="{{ asset('images/five-fingers-logo.png') }}">
 
-    <meta name="color-scheme" content="dark light">
+    <meta name="color-scheme" content="light dark">
     <script>
         (function() {
-            var savedTheme = localStorage.getItem('production-theme');
-            var theme = savedTheme ? savedTheme : 'dark';
-            document.documentElement.setAttribute('data-theme', theme);
+            try {
+                var savedTheme = localStorage.getItem('color-scheme') || localStorage.getItem('production-theme');
+                if (savedTheme === 'light' || savedTheme === 'dark') {
+                    document.querySelector('meta[name="color-scheme"]').content = savedTheme;
+                    document.documentElement.setAttribute('data-theme', savedTheme);
+                } else {
+                    document.querySelector('meta[name="color-scheme"]').content = 'light dark';
+                    var sysDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                    document.documentElement.setAttribute('data-theme', sysDark ? 'dark' : 'light');
+                }
+            } catch (e) {}
         })();
     </script>
 
@@ -32,6 +40,7 @@
     $fullWidth = $fullWidth ?? false;
     $routeName = request()->route()?->getName() ?? '';
     $section = match (true) {
+        str_starts_with($routeName, 'production.molds') => 'molds',
         str_starts_with($routeName, 'production.expenses') => 'expenses',
         str_starts_with($routeName, 'production.vault') => 'vault',
         str_starts_with($routeName, 'production.hr') => 'hr',
@@ -45,9 +54,21 @@
 <body class="pd" x-data="{
     theme: document.documentElement.getAttribute('data-theme') || 'dark',
     toggleTheme() {
-        this.theme = this.theme === 'dark' ? 'light' : 'dark';
-        document.documentElement.setAttribute('data-theme', this.theme);
-        localStorage.setItem('production-theme', this.theme);
+        const target = this.theme === 'dark' ? 'light' : 'dark';
+        const sysScheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        const meta = document.querySelector('meta[name=&quot;color-scheme&quot;]');
+        this.theme = target;
+        document.documentElement.setAttribute('data-theme', target);
+        try {
+            if (target === sysScheme) {
+                localStorage.removeItem('color-scheme');
+                if (meta) meta.content = 'light dark';
+            } else {
+                localStorage.setItem('color-scheme', target);
+                if (meta) meta.content = target;
+            }
+            localStorage.setItem('production-theme', target);
+        } catch (e) {}
     }
 }">
 
@@ -64,6 +85,9 @@
         <nav class="pd-seg" aria-label="Sections">
             <a href="{{ route('production.products') }}" class="{{ $section === 'products' ? 'is-active' : '' }}">
                 <i class="bi bi-gem"></i><span>Products</span>
+            </a>
+            <a href="{{ route('production.molds') }}" class="{{ $section === 'molds' ? 'is-active' : '' }}">
+                <i class="bi bi-box-seam"></i><span>Master Molds</span>
             </a>
             <a href="{{ route('production.expenses') }}" class="{{ $section === 'expenses' ? 'is-active' : '' }}">
                 <i class="bi bi-wallet2"></i><span>Expenses</span>
@@ -129,6 +153,7 @@
                         $cProd = \App\Models\ProductionProduct::where('status', 'in_production')->count();
                         $cQc = \App\Models\ProductionProduct::where('status', 'qc_review')->count();
                         $cDone = \App\Models\ProductionProduct::where('status', 'completed')->count();
+                        $cMolds = \App\Models\MasterMold::count();
                     @endphp
                     <div class="pd-side-label">Jobs</div>
                     <a href="{{ route('production.products') }}" class="pd-side-link {{ !$qStatus ? 'is-active' : '' }}">
@@ -144,12 +169,50 @@
                         <i class="bi bi-patch-check"></i> Completed <span class="count">{{ $cDone }}</span>
                     </a>
 
+                    <div class="pd-side-label" style="margin-top:10px">Tooling & Molds</div>
+                    <a href="{{ route('production.molds') }}" class="pd-side-link">
+                        <i class="bi bi-box-seam"></i> Master molds <span class="count">{{ $cMolds }}</span>
+                    </a>
+
                     <div class="pd-side-label" style="margin-top:10px">Workshop</div>
                     <a href="{{ route('production.products', ['stage' => 1]) }}" class="pd-side-link"><i class="bi bi-bezier2"></i> CAD design</a>
-                    <a href="{{ route('production.products', ['stage' => 8]) }}" class="pd-side-link"><i class="bi bi-fire"></i> Casting</a>
-                    <a href="{{ route('production.products', ['stage' => 11]) }}" class="pd-side-link"><i class="bi bi-tools"></i> Bench work</a>
-                    <a href="{{ route('production.products', ['stage' => 12]) }}" class="pd-side-link"><i class="bi bi-gem"></i> Stone setting</a>
-                    <a href="{{ route('production.products', ['stage' => 13]) }}" class="pd-side-link"><i class="bi bi-stars"></i> Polishing</a>
+                    <a href="{{ route('production.products', ['stage' => 2]) }}" class="pd-side-link"><i class="bi bi-printer"></i> 3D Print master</a>
+                    <a href="{{ route('production.products', ['stage' => 3]) }}" class="pd-side-link"><i class="bi bi-box-seam"></i> Master mold</a>
+                    <a href="{{ route('production.products', ['stage' => 9]) }}" class="pd-side-link"><i class="bi bi-fire"></i> Casting</a>
+                    <a href="{{ route('production.products', ['stage' => 12]) }}" class="pd-side-link"><i class="bi bi-tools"></i> Bench work</a>
+                    <a href="{{ route('production.products', ['stage' => 13]) }}" class="pd-side-link"><i class="bi bi-gem"></i> Stone setting</a>
+                    <a href="{{ route('production.products', ['stage' => 14]) }}" class="pd-side-link"><i class="bi bi-stars"></i> Polishing</a>
+
+                @elseif($section === 'molds')
+                    @php
+                        $cMolds = \App\Models\MasterMold::count();
+                        $cMulti = \App\Models\MasterMold::where('cavity_count', '>', 1)->count();
+                        $cRubber = \App\Models\MasterMold::where('mold_type', 'like', '%Rubber%')->count();
+                        $cSilicone = \App\Models\MasterMold::where('mold_type', 'like', '%Silicone%')->count();
+                    @endphp
+                    <div class="pd-side-label">Master Molds</div>
+                    <a href="{{ route('production.molds') }}" class="pd-side-link is-active">
+                        <i class="bi bi-box-seam"></i> All master molds <span class="count">{{ $cMolds }}</span>
+                    </a>
+                    <a href="{{ route('production.products') }}" class="pd-side-link">
+                        <i class="bi bi-gem"></i> Production jobs
+                    </a>
+
+                    <div class="pd-side-label" style="margin-top:14px">Design Capacity</div>
+                    <div class="pd-side-link" style="color:var(--gold);cursor:default">
+                        <i class="bi bi-layers"></i> Multi-design (2+) <span class="count">{{ $cMulti }}</span>
+                    </div>
+                    <div class="pd-side-link" style="cursor:default">
+                        <i class="bi bi-square"></i> Single design <span class="count">{{ max(0, $cMolds - $cMulti) }}</span>
+                    </div>
+
+                    <div class="pd-side-label" style="margin-top:14px">Mold Materials</div>
+                    <div class="pd-side-link" style="cursor:default">
+                        <i class="bi bi-circle-fill" style="color:var(--amber);font-size:8px"></i> Natural rubber <span class="count">{{ $cRubber }}</span>
+                    </div>
+                    <div class="pd-side-link" style="cursor:default">
+                        <i class="bi bi-circle-fill" style="color:var(--blue);font-size:8px"></i> High-temp silicone <span class="count">{{ $cSilicone }}</span>
+                    </div>
 
                 @elseif($section === 'expenses')
                     <div class="pd-side-label">Costing</div>

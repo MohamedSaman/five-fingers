@@ -968,7 +968,10 @@
                 labels: @json(collect($brandSales)->pluck('brand')),
                 datasets: [{
                     label: 'Sales by Brand',
-                    backgroundColor: '#0d6efd',
+                    backgroundColor: 'rgba(217, 180, 90, 0.85)',
+                    borderColor: '#d9b45a',
+                    borderWidth: 1,
+                    borderRadius: 6,
                     data: @json(collect($brandSales)->pluck('total_sales'))
                 }]
             },

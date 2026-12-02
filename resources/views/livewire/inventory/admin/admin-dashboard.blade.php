@@ -467,9 +467,10 @@
                     labels: categoryLabels,
                     datasets: [{
                         label: 'Sales by Category',
-                        backgroundColor: '#007bff',
-                        borderColor: '#007bff',
+                        backgroundColor: 'rgba(217, 180, 90, 0.85)',
+                        borderColor: '#d9b45a',
                         borderWidth: 1,
+                        borderRadius: 6,
                         data: categoryTotals
                     }]
                 },
@@ -492,8 +493,9 @@
                     scales: {
                         y: {
                             beginAtZero: true,
-                            grid: { color: '#dee2e6' },
+                            grid: { color: 'rgba(148, 163, 184, 0.15)' },
                             ticks: {
+                                color: '#8c96a8',
                                 font: {
                                     size: window.innerWidth < 768 ? 10 : 12
                                 }
@@ -502,6 +504,7 @@
                         x: {
                             grid: { display: false },
                             ticks: {
+                                color: '#8c96a8',
                                 font: {
                                     size: window.innerWidth < 768 ? 10 : 12
                                 }

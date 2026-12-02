@@ -97,41 +97,41 @@
                     @if($day['inMonth'])
                         @if($day['data'] && ($day['data']->grand_total > 0 || $day['data']->return_total > 0))
                             <!-- Sales Day Card -->
-                            <div class="card h-100 border-2 border-success" style="background: linear-gradient(135deg, #f0fdf4 0%, #ffffff 100%); cursor: pointer;">
+                            <div class="card h-100" style="background: var(--panel-2); border: 1px solid var(--border-gold) !important; cursor: pointer;">
                                 <div class="card-body p-3">
                                     <!-- Date Header -->
                                     <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
-                                        <span class="badge bg-success" style="font-size: 0.75rem;">{{ $day['date']->format('D') }}</span>
-                                        <span class="fw-bold text-success" style="font-size: 0.85rem;">{{ $day['date']->format('d M') }}</span>
+                                        <span class="badge bg-success" style="font-size: 0.72rem;">{{ $day['date']->format('D') }}</span>
+                                        <span class="fw-bold" style="font-size: 0.85rem; color: var(--gold);">{{ $day['date']->format('d M') }}</span>
                                     </div>
                                     
                                     <!-- Sales Row -->
                                     <div class="d-flex justify-content-between align-items-center mb-2">
-                                        <small class="text-muted" style="font-size: 0.75rem;">💚 SALES</small>
-                                        <span class="fw-bold text-success" style="font-size: 0.95rem;">{{ number_format($day['data']->grand_total, 0) }}</span>
+                                        <small class="text-muted" style="font-size: 0.72rem;">SALES</small>
+                                        <span class="fw-bold text-success" style="font-size: 0.9rem;">{{ number_format($day['data']->grand_total, 0) }}</span>
                                     </div>
                                     
                                     <!-- Return Row -->
                                     <div class="d-flex justify-content-between align-items-center mb-3">
-                                        <small class="text-muted" style="font-size: 0.75rem;">🔴 RETURN</small>
-                                        <span class="fw-bold text-danger" style="font-size: 0.95rem;">{{ number_format($day['data']->return_total, 0) }}</span>
+                                        <small class="text-muted" style="font-size: 0.72rem;">RETURN</small>
+                                        <span class="fw-bold text-danger" style="font-size: 0.9rem;">{{ number_format($day['data']->return_total, 0) }}</span>
                                     </div>
                                     
                                     <!-- Net Sales -->
                                     <div class="border-top pt-2 mt-2">
                                         <div class="d-flex justify-content-between align-items-center">
-                                            <small class="text-muted" style="font-size: 0.75rem;">NET SALES</small>
-                                            <span class="fw-bold text-info" style="font-size: 1rem;">{{ number_format($day['data']->grand_total - $day['data']->return_total, 0) }}</span>
+                                            <small class="text-muted" style="font-size: 0.72rem;">NET SALES</small>
+                                            <span class="fw-bold" style="font-size: 0.95rem; color: var(--gold);">{{ number_format($day['data']->grand_total - $day['data']->return_total, 0) }}</span>
                                         </div>
                                     </div>
                                 </div>
                             </div>
                         @else
                             <!-- Closed/No Sales -->
-                            <div class="card h-100 border-1 border-secondary bg-light" style="opacity: 0.6;">
+                            <div class="card h-100 bg-light" style="opacity: 0.65;">
                                 <div class="card-body p-3 d-flex flex-column align-items-center justify-content-center h-100">
-                                    <span class="fw-bold text-success" style="font-size: 0.85rem;">{{ $day['date']->format('d') }}</span>
-                                    <small class="text-secondary">{{ $day['date']->format('M') }}</small>
+                                    <span class="fw-bold text-muted" style="font-size: 0.85rem;">{{ $day['date']->format('d') }}</span>
+                                    <small class="text-muted">{{ $day['date']->format('M') }}</small>
                                     <i class="bi bi-shop text-muted mt-2" style="font-size: 1.2rem; opacity: 0.3;"></i>
                                 </div>
                             </div>
@@ -149,34 +149,34 @@
         <!-- Summary Cards -->
         <div class="row g-3 mt-4">
             <div class="col-lg-3 col-md-6">
-                <div class="card border-0 bg-success text-white h-100" style="border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                <div class="card h-100">
                     <div class="card-body py-4 px-3">
-                        <p class="card-text mb-2" style="font-size: 0.85rem; font-weight: 500; opacity: 0.9;">Total Sales</p>
-                        <h3 class="card-title mb-0" style="font-size: 1.8rem; font-weight: 700;">Rs.{{ number_format(collect($data)->sum('grand_total'), 2) }}</h3>
+                        <p class="text-muted mb-1 small text-uppercase fw-semibold">Total Sales</p>
+                        <h3 class="mb-0 fw-bold text-success">Rs.{{ number_format(collect($data)->sum('grand_total'), 2) }}</h3>
                     </div>
                 </div>
             </div>
             <div class="col-lg-3 col-md-6">
-                <div class="card border-0 bg-danger text-white h-100" style="border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                <div class="card h-100">
                     <div class="card-body py-4 px-3">
-                        <p class="card-text mb-2" style="font-size: 0.85rem; font-weight: 500; opacity: 0.9;">Total Returns</p>
-                        <h3 class="card-title mb-0" style="font-size: 1.8rem; font-weight: 700;">Rs.{{ number_format(collect($data)->sum('return_total'), 2) }}</h3>
+                        <p class="text-muted mb-1 small text-uppercase fw-semibold">Total Returns</p>
+                        <h3 class="mb-0 fw-bold text-danger">Rs.{{ number_format(collect($data)->sum('return_total'), 2) }}</h3>
                     </div>
                 </div>
             </div>
             <div class="col-lg-3 col-md-6">
-                <div class="card border-0 text-white h-100" style="background: linear-gradient(135deg, #00bcd4 0%, #0097a7 100%); border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                <div class="card h-100">
                     <div class="card-body py-4 px-3">
-                        <p class="card-text mb-2" style="font-size: 0.85rem; font-weight: 500; opacity: 0.9;">Net Total</p>
-                        <h3 class="card-title mb-0" style="font-size: 1.8rem; font-weight: 700;">Rs.{{ number_format(collect($data)->sum('grand_total') - collect($data)->sum('return_total'), 2) }}</h3>
+                        <p class="text-muted mb-1 small text-uppercase fw-semibold">Net Total</p>
+                        <h3 class="mb-0 fw-bold" style="color: var(--gold);">Rs.{{ number_format(collect($data)->sum('grand_total') - collect($data)->sum('return_total'), 2) }}</h3>
                     </div>
                 </div>
             </div>
             <div class="col-lg-3 col-md-6">
-                <div class="card border-0 text-white h-100" style="background: #6c757d; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                <div class="card h-100">
                     <div class="card-body py-4 px-3">
-                        <p class="card-text mb-2" style="font-size: 0.85rem; font-weight: 500; opacity: 0.9;">Total Transactions</p>
-                        <h3 class="card-title mb-0" style="font-size: 1.8rem; font-weight: 700;">{{ collect($data)->sum('total_sales') }}</h3>
+                        <p class="text-muted mb-1 small text-uppercase fw-semibold">Total Transactions</p>
+                        <h3 class="mb-0 fw-bold text-info">{{ collect($data)->sum('total_sales') }}</h3>
                     </div>
                 </div>
             </div>

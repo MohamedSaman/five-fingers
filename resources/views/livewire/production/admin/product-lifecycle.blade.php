@@ -252,11 +252,43 @@
                             <div class="val tnum">Rs {{ $rs($product->metal_unit_price_per_g) }}/g</div>
                         </div>
                         <div class="tile">
-                            <span class="label">Tooling</span>
-                            <div class="val">{{ $product->is_master_piece_required ? 'Rubber Mold' : 'Direct Cast' }}</div>
+                            <span class="label">Master Tooling</span>
+                            <div class="val">
+                                @if ($product->masterMold)
+                                    <a href="{{ route('production.molds') }}" class="mono gold" style="text-decoration:none;font-weight:700" title="{{ $product->masterMold->name }} ({{ $product->masterMold->shelf_location }})">
+                                        <i class="bi bi-box-seam me-1"></i>{{ $product->masterMold->mold_code }}
+                                    </a>
+                                @else
+                                    <span>{{ $product->is_master_piece_required ? 'Rubber Mold' : 'Direct Cast' }}</span>
+                                @endif
+                            </div>
                         </div>
                     </div>
                 </div>
+
+                @if ($product->masterMold)
+                    <div class="card" style="padding:10px 14px;background:rgba(217,180,90,0.06);border:1px solid var(--gold-line);margin-bottom:14px;display:flex;align-items:center;justify-content:space-between">
+                        <div style="display:flex;align-items:center;gap:10px">
+                            <span class="chip gold" style="width:28px;height:28px;padding:0;display:grid;place-items:center">
+                                <i class="bi bi-box-seam"></i>
+                            </span>
+                            <div>
+                                <div style="font-weight:700;font-size:13px;color:var(--text)">
+                                    <span class="mono gold">{{ $product->masterMold->mold_code }}</span> · {{ $product->masterMold->name }}
+                                </div>
+                                <div class="dim" style="font-size:11.5px">
+                                    {{ $product->masterMold->mold_type }} · {{ $product->masterMold->shelf_location }}
+                                    @if ($product->masterMold->products->count() > 1)
+                                        · <b class="gold-text">Multi-design mold ({{ $product->masterMold->products->count() }} designs attached)</b>
+                                    @endif
+                                </div>
+                            </div>
+                        </div>
+                        <a href="{{ route('production.molds') }}" class="btn btn-ghost btn-sm" style="font-size:11px;color:var(--gold);border-color:var(--gold-line)">
+                            <i class="bi bi-box-seam me-1"></i> View Mold
+                        </a>
+                    </div>
+                @endif
 
                 <!-- Allocated Gemstones List -->
                 @if ($product->stones->count() > 0)

@@ -110,6 +110,12 @@
                                             <span>{{ $product->metal_type }}</span>
                                             <span>·</span>
                                             <span class="tnum">{{ number_format($product->target_metal_weight, 2) }} g</span>
+                                            @if ($product->masterMold)
+                                                <span>·</span>
+                                                <span class="chip gold mono" style="height:18px;font-size:10px;padding:0 5px" title="{{ $product->masterMold->name }}">
+                                                    <i class="bi bi-box-seam me-1"></i>{{ $product->masterMold->mold_code }}
+                                                </span>
+                                            @endif
                                         </div>
                                     </div>
                                 </div>
@@ -273,11 +279,100 @@
                         <label class="mold-toggle">
                             <input type="checkbox" class="switch" wire:model.live="is_master_piece_required">
                             <div style="flex:1">
-                                <strong>Master piece & rubber mold</strong>
-                                <span>Turn on for repeat production — adds 3D master print, vulcanised mold and wax injection.</span>
+                                <strong>Master Mold & Tooling</strong>
+                                <span>Turn on if this piece uses or requires a master mold (for repeat serial casting or multi-design molds).</span>
                             </div>
-                            <span class="chip {{ $is_master_piece_required ? 'gold' : '' }}">{{ $is_master_piece_required ? 'Repeatable design' : 'One-off piece' }}</span>
+                            <span class="chip {{ $is_master_piece_required ? 'gold' : '' }}">{{ $is_master_piece_required ? 'Master mold needed' : 'No mold (One-off direct cast)' }}</span>
                         </label>
+
+                        @if ($is_master_piece_required)
+                            <div style="background:rgba(217,180,90,0.05);border:1px solid var(--gold-line);border-radius:10px;padding:14px;margin-top:10px;display:flex;flex-direction:column;gap:12px">
+                                <div style="font-size:12px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:0.04em;display:flex;align-items:center;gap:6px">
+                                    <i class="bi bi-box-seam"></i> Master Mold Production Strategy
+                                </div>
+
+                                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                                    <label style="display:flex;align-items:flex-start;gap:10px;padding:10px 12px;background:var(--panel);border:1px solid {{ $mold_source === 'existing' ? 'var(--gold)' : 'var(--line)' }};border-radius:8px;cursor:pointer">
+                                        <input type="radio" value="existing" wire:model.live="mold_source" style="accent-color:var(--gold);margin-top:2px">
+                                        <div>
+                                            <div style="font-weight:700;font-size:13px;color:{{ $mold_source === 'existing' ? 'var(--gold)' : 'var(--text)' }}">Already have master mold</div>
+                                            <div class="dim" style="font-size:11.5px">Add this design to an existing master mold (single or multi-design cavity)</div>
+                                        </div>
+                                    </label>
+
+                                    <label style="display:flex;align-items:flex-start;gap:10px;padding:10px 12px;background:var(--panel);border:1px solid {{ $mold_source === 'new' ? 'var(--gold)' : 'var(--line)' }};border-radius:8px;cursor:pointer">
+                                        <input type="radio" value="new" wire:model.live="mold_source" style="accent-color:var(--gold);margin-top:2px">
+                                        <div>
+                                            <div style="font-weight:700;font-size:13px;color:{{ $mold_source === 'new' ? 'var(--gold)' : 'var(--text)' }}">Need to create new master piece</div>
+                                            <div class="dim" style="font-size:11.5px">3D print a fresh master model and vulcanize a new rubber/silicone mold</div>
+                                        </div>
+                                    </label>
+                                </div>
+
+                                @if ($mold_source === 'existing')
+                                    <div class="field" style="margin-top:4px">
+                                        <label>Select Existing Master Mold in Vault <b style="color:var(--gold)">*</b></label>
+                                        <select class="select" wire:model.live="selected_master_mold_id" required>
+                                            <option value="">-- Select Master Mold --</option>
+                                            @foreach ($availableMolds as $m)
+                                                <option value="{{ $m->id }}">
+                                                    [{{ $m->mold_code }}] {{ $m->name }} · {{ $m->shelf_location }} ({{ $m->products->count() }} design(s) linked)
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                        @php
+                                            $selMold = $availableMolds->firstWhere('id', $selected_master_mold_id);
+                                        @endphp
+                                        @if ($selMold)
+                                            <div style="margin-top:8px;padding:8px 12px;background:rgba(255,255,255,0.03);border:1px solid var(--line);border-radius:6px;font-size:12px;display:flex;align-items:center;justify-content:space-between">
+                                                <div>
+                                                    <span class="mono gold" style="font-weight:700">{{ $selMold->mold_code }}</span> ·
+                                                    <span>{{ $selMold->mold_type }}</span> ·
+                                                    <span class="dim">{{ $selMold->shelf_location }}</span>
+                                                </div>
+                                                <span class="chip {{ $selMold->cavity_count > 1 ? 'gold' : '' }}" style="font-size:11px">
+                                                    {{ $selMold->cavity_count > 1 ? 'Multi-Design Mold (' . $selMold->cavity_count . ' cavities)' : 'Single Design Mold' }}
+                                                </span>
+                                            </div>
+                                        @endif
+                                        <small class="dim" style="font-size:11px;margin-top:4px">
+                                            <i class="bi bi-info-circle"></i> When using an existing mold, 3D Print Master & Vulcanization steps are bypassed since the mold already exists in the vault. Piece goes straight to Wax Injection.
+                                        </small>
+                                    </div>
+                                @else
+                                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px">
+                                        <div class="field">
+                                            <label>New Mold Reference Code</label>
+                                            <input type="text" class="input mono" wire:model="new_mold_code" placeholder="MOLD-2026-004">
+                                        </div>
+                                        <div class="field">
+                                            <label>Mold Material / Type</label>
+                                            <select class="select" wire:model="new_mold_type">
+                                                <option value="Natural Rubber">Natural Rubber (Vulcanized)</option>
+                                                <option value="High-Temp Silicone">High-Temp Silicone</option>
+                                                <option value="Cold RTV">Cold Cure RTV Silicone</option>
+                                                <option value="Cast Bronze / Silver">Cast Bronze Master</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+                                        <div class="field">
+                                            <label>Vault Storage Shelf</label>
+                                            <input type="text" class="input" wire:model="new_mold_shelf" placeholder="e.g. Vault Cabinet A · Drawer 01">
+                                        </div>
+                                        <div class="field">
+                                            <label>Cavity Count (Designs in this mold)</label>
+                                            <input type="number" min="1" max="8" class="input" wire:model="new_mold_cavities" placeholder="1">
+                                            <small class="dim" style="font-size:11px">1 for single piece design, or 2+ if this mold will house multiple designs</small>
+                                        </div>
+                                    </div>
+                                    <small class="dim" style="font-size:11px">
+                                        <i class="bi bi-info-circle"></i> This schedules Step 02 (3D Print Master) and Step 03 (Master Mold) in the lifecycle timeline.
+                                    </small>
+                                @endif
+                            </div>
+                        @endif
                     </section>
 
                     <!-- 2. Gemstones -->

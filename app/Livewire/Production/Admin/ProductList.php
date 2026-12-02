@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Production\Admin;
 
+use App\Models\MasterMold;
 use App\Models\ProductionProduct;
 use App\Models\ProductionStage;
 use App\Models\ProductionStone;
@@ -44,13 +45,24 @@ class ProductList extends Component
     public $target_metal_weight = 7.5;
     public $metal_unit_price_per_g = 18500;
     public $markup_percentage = 35;
-    public $is_master_piece_required = false;
     public $description = '';
+
+    // Master Mold strategy
+    public $is_master_piece_required = false;
+    public $mold_source = 'existing'; // 'existing' or 'new'
+    public $selected_master_mold_id = '';
+
+    // If creating new master mold
+    public $new_mold_code = '';
+    public $new_mold_name = '';
+    public $new_mold_type = 'Natural Rubber';
+    public $new_mold_shelf = 'Vault Cabinet A · Drawer 01';
+    public $new_mold_cavities = 1;
 
     // Dynamic gemstone rows
     public $stones = [];
 
-    // Stage selection checkboxes (keyed by step number 1..15)
+    // Stage selection checkboxes (keyed by step number 1..16)
     public $selectedStages = [];
 
     public function mount()
@@ -80,10 +92,20 @@ class ProductList extends Component
         $this->target_metal_weight = 7.5;
         $this->metal_unit_price_per_g = 18500;
         $this->markup_percentage = 35;
-        $this->is_master_piece_required = false;
         $this->description = '';
         $this->design_image = null;
         $this->image_url = '';
+
+        // Master Mold defaults
+        $this->is_master_piece_required = false;
+        $this->mold_source = 'existing';
+        $this->selected_master_mold_id = MasterMold::first()?->id ?? '';
+        $nextMoldId = (MasterMold::max('id') ?? 0) + 1;
+        $this->new_mold_code = 'MOLD-' . date('Y') . '-' . str_pad($nextMoldId, 3, '0', STR_PAD_LEFT);
+        $this->new_mold_name = '';
+        $this->new_mold_type = 'Natural Rubber';
+        $this->new_mold_shelf = 'Vault Cabinet A · Drawer 01';
+        $this->new_mold_cavities = 1;
 
         $this->stones = [[
             'stone_type' => 'Blue Sapphire',
@@ -94,7 +116,6 @@ class ProductList extends Component
             'setting_method' => 'hand_prong',
             'stone_unit_cost' => 125000,
         ]];
-
 
         $this->selectedStages = [];
         foreach (ProductionProduct::standardStages() as $num => $stage) {
@@ -110,25 +131,47 @@ class ProductList extends Component
 
     public function updatedIsMasterPieceRequired($value)
     {
-        // Master piece => mold step + wax injection
-        $this->selectedStages[2] = (bool) $value;
-        if ($value) {
-            $this->selectedStages[3] = true;
+        $this->syncMasterMoldStages();
+    }
+
+    public function updatedMoldSource($value)
+    {
+        $this->syncMasterMoldStages();
+    }
+
+    protected function syncMasterMoldStages(): void
+    {
+        if ($this->is_master_piece_required) {
+            if ($this->mold_source === 'existing') {
+                // Existing master mold already in stock; bypass print & mold vulcanization, shoot wax directly
+                $this->selectedStages[2] = false; // 3D Print Master
+                $this->selectedStages[3] = false; // Master Mold
+                $this->selectedStages[4] = true;  // Wax Injection
+            } else {
+                // Brand new master piece & mold needed
+                $this->selectedStages[2] = true;  // 3D Print Master
+                $this->selectedStages[3] = true;  // Master Mold
+                $this->selectedStages[4] = true;  // Wax Injection
+            }
+        } else {
+            // One-off direct cast
+            $this->selectedStages[2] = false;
+            $this->selectedStages[3] = false;
         }
     }
 
     public function updatedMetalType($value)
     {
-        // White gold / silver => rhodium plating
-        $this->selectedStages[14] = str_contains($value, 'White') || str_contains($value, 'Silver');
+        // White gold / silver => rhodium plating (Stage 15)
+        $this->selectedStages[15] = str_contains($value, 'White') || str_contains($value, 'Silver');
     }
 
     public function updatedStones()
     {
-        // Wax-set stones => enable wax setting step automatically
+        // Wax-set stones => enable wax stone setting step (Stage 5)
         $hasWax = collect($this->stones)->contains(fn ($s) => ($s['setting_method'] ?? '') === 'wax_cast');
         if ($hasWax) {
-            $this->selectedStages[4] = true;
+            $this->selectedStages[5] = true;
         }
     }
 
@@ -211,7 +254,37 @@ class ProductList extends Component
             $finalImageUrl = $this->image_url;
         }
 
-        $product = DB::transaction(function () use ($finalImageUrl) {
+        // Resolve or create Master Mold if requested
+        $masterMoldId = null;
+        $moldCode = null;
+
+        if ($this->is_master_piece_required) {
+            if ($this->mold_source === 'existing' && !empty($this->selected_master_mold_id)) {
+                $existingMold = MasterMold::find($this->selected_master_mold_id);
+                if ($existingMold) {
+                    $masterMoldId = $existingMold->id;
+                    $moldCode = $existingMold->mold_code;
+                }
+            } elseif ($this->mold_source === 'new') {
+                $nextMoldId = (MasterMold::max('id') ?? 0) + 1;
+                $code = $this->new_mold_code ?: ('MOLD-' . date('Y') . '-' . str_pad($nextMoldId, 3, '0', STR_PAD_LEFT));
+                $newMold = MasterMold::create([
+                    'mold_code' => $code,
+                    'name' => $this->new_mold_name ?: ($this->title . ' Master Mold'),
+                    'category' => $this->category,
+                    'mold_type' => $this->new_mold_type ?: 'Natural Rubber',
+                    'shelf_location' => $this->new_mold_shelf ?: 'Vault Cabinet A · Drawer 01',
+                    'cavity_count' => max(1, (int) $this->new_mold_cavities),
+                    'status' => 'active',
+                    'notes' => "Created for job {$this->sku} · {$this->title}",
+                    'created_by' => auth()->id(),
+                ]);
+                $masterMoldId = $newMold->id;
+                $moldCode = $newMold->mold_code;
+            }
+        }
+
+        $product = DB::transaction(function () use ($finalImageUrl, $masterMoldId, $moldCode) {
             $product = ProductionProduct::create([
                 'sku' => $this->sku,
                 'title' => $this->title,
@@ -221,6 +294,9 @@ class ProductList extends Component
                 'target_metal_weight' => $this->target_metal_weight,
                 'metal_unit_price_per_g' => $this->metal_unit_price_per_g,
                 'is_master_piece_required' => $this->is_master_piece_required,
+                'master_mold_id' => $masterMoldId,
+                'mold_id' => $moldCode,
+                'mold_source' => $this->is_master_piece_required ? $this->mold_source : 'none',
                 'image_url' => $finalImageUrl,
                 'markup_percentage' => $this->markup_percentage ?: 0,
                 'status' => 'in_production',
@@ -260,6 +336,11 @@ class ProductList extends Component
                     'is_required' => true,
                     'status' => $first ? 'in_progress' : 'pending',
                     'started_at' => $first ? now() : null,
+                    'stage_data' => ($num === 3 && $masterMoldId) ? [
+                        'mold_code' => $moldCode,
+                        'mold_type' => $this->new_mold_type ?? 'Natural Rubber',
+                        'shelf_location' => $this->new_mold_shelf ?? 'Vault Cabinet A · Drawer 01',
+                    ] : null,
                 ]);
                 if ($first) {
                     $product->update(['current_stage_number' => $num]);
@@ -277,7 +358,7 @@ class ProductList extends Component
 
     public function render()
     {
-        $query = ProductionProduct::with(['stages', 'stones']);
+        $query = ProductionProduct::with(['stages', 'stones', 'masterMold']);
 
         if ($this->search !== '') {
             $s = '%' . $this->search . '%';
@@ -300,6 +381,7 @@ class ProductList extends Component
         return view('livewire.production.admin.product-list', [
             'products' => $query->orderByDesc('id')->paginate(10),
             'standardStages' => ProductionProduct::standardStages(),
+            'availableMolds' => MasterMold::with('products')->orderBy('name')->get(),
             'kpi' => [
                 'active' => (clone $active)->count(),
                 'metal' => (float) (clone $active)->sum('target_metal_weight'),

@@ -135,14 +135,11 @@
         <div class="modal-dialog modal-lg">
             <div class="modal-content" id="printableReturnReceipt">
                 <!-- Header – logo + company name -->
-                <div class="modal-header text-center border-0" style="background: linear-gradient(90deg, #3b5b0c, #8eb922); color: #fff;">
+                <div class="modal-header text-center">
                     <div class="w-100">
-                        <img src="{{ asset('images/USN.png') }}" alt="Logo"
-                             class="img-fluid mb-2" style="max-height:60px;">
-                        <h4 class="mb-0 fw-bold">USN AUTO PARTS</h4>
-                        
+                        <h4 class="mb-0 fw-bold" style="color: var(--gold);">Five Fingers Gem & Jewellery</h4>
                     </div>
-                    <button type="button" class="btn-close btn-close-white closebtn"
+                    <button type="button" class="btn-close closebtn"
                             wire:click="closeModal"></button>
                 </div>
 

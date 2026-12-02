@@ -4,7 +4,14 @@
    ========================================================================== */
 
 :root {
-    color-scheme: dark;
+    color-scheme: light dark;
+
+    &:has(> head > meta[name="color-scheme"][content="dark"]) {
+        color-scheme: dark;
+    }
+    &:has(> head > meta[name="color-scheme"][content="light"]) {
+        color-scheme: light;
+    }
 
     /* Surfaces */
     --bg: #09090c;

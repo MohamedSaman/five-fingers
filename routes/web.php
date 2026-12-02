@@ -484,6 +484,7 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
     Route::prefix('production')->name('production.')->group(function () {
         Route::get('/products', \App\Livewire\Production\Admin\ProductList::class)->name('products');
         Route::get('/product/{id}', \App\Livewire\Production\Admin\ProductLifecycle::class)->name('lifecycle');
+        Route::get('/molds', \App\Livewire\Production\Admin\MasterMoldList::class)->name('molds');
         Route::get('/expenses', \App\Livewire\Production\Admin\ExpensesList::class)->name('expenses');
         Route::get('/vault', \App\Livewire\Production\Admin\VaultStock::class)->name('vault');
 

@@ -151,9 +151,7 @@
 <body>
     {{-- Header --}}
     <div class="header">
-        <img src="{{ public_path('images/USN.png') }}" alt="USN AUTO PARTS Logo">
-        <p>103 H, Yatiyanthota Road, Seethawaka, Avissawella</p>
-        <p><strong>TEL:</strong> (076) 9085352 | <strong>EMAIL:</strong> autopartsusn@gmail.com</p>
+        <h2 style="margin-bottom: 4px;">Five Fingers Gem & Jewellery</h2>
         <h1>CLOSE REGISTER SUMMARY</h1>
     </div>
 
@@ -262,7 +260,7 @@
     {{-- Footer --}}
     <div class="footer">
         <p>Date: {{ now()->format('d/m/Y H:i:s') }}</p>
-        <p><strong>USN AUTO PARTS</strong> - Point of Sale System</p>
+        <p><strong>Five Fingers Gem & Jewellery</strong> - Point of Sale System</p>
     </div>
 </body>
 

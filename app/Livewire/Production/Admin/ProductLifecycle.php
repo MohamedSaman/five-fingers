@@ -288,7 +288,7 @@ class ProductLifecycle extends Component
 
     public function render()
     {
-        $product = ProductionProduct::with(['stages.assignedUser', 'stages.expenses', 'stages.metalLogs', 'stones'])->findOrFail($this->productId);
+        $product = ProductionProduct::with(['stages.assignedUser', 'stages.expenses', 'stages.metalLogs', 'stones', 'masterMold.products'])->findOrFail($this->productId);
         $selectedStage = $product->stages->firstWhere('id', $this->selectedStageId) ?? $product->stages->first();
 
         $totalHours = $product->stages->sum(fn ($s) => (float) ($s->stage_data['hours_spent'] ?? 0));
